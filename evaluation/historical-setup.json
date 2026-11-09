@@ -1,0 +1,21 @@
+{
+  "identities": {
+    "ai_model": true,
+    "sys_workspace": true,
+    "core_datasource": true,
+    "core_table": true,
+    "core_field": true,
+    "terminology": true,
+    "data_training": true
+  },
+  "model_settings": {
+    "model": true,
+    "quantization": true,
+    "profile": true,
+    "torch": true,
+    "max_input_tokens": true,
+    "max_new_tokens": true,
+    "prefill_chunk_tokens": true
+  },
+  "prior_upstream_source_sha256": "c9fe9fe7fa2e1525c71a65298fee6c844aab1931b41c72ef62972b62c069a655"
+}

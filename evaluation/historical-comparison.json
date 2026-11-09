@@ -1,0 +1,199 @@
+{
+  "protocol": "71e15c2b3b532ad0b25cbf6146e21000edf21f073d847b36768d4e14899c1d2a",
+  "upstream": {
+    "numeric_correct": 18,
+    "numeric_total": 22,
+    "clarification_correct": 4,
+    "unavailable_total": 4,
+    "unnecessary_refusals": 0,
+    "wrong_numeric": 2,
+    "errors": 2,
+    "median_seconds": 41.4529999999977,
+    "model_calls": 72,
+    "sql_generation_calls": 26,
+    "tokens": 340826
+  },
+  "v7": {
+    "numeric_correct": 18,
+    "numeric_total": 22,
+    "clarification_correct": 4,
+    "unavailable_total": 4,
+    "unnecessary_refusals": 4,
+    "wrong_numeric": 0,
+    "errors": 0,
+    "median_seconds": 3.305000000000291,
+    "model_calls": 19,
+    "sql_generation_calls": 19,
+    "tokens": 16551
+  },
+  "v21": {
+    "numeric_correct": 22,
+    "numeric_total": 22,
+    "specific_clarification": 4,
+    "clarification_total": 4,
+    "wrong_numeric": 0,
+    "unnecessary_refusal": 0,
+    "error": 0,
+    "sql_contract_error": 0,
+    "model_calls": 24,
+    "median_s": 4.21100000000024
+  },
+  "pairs": [
+    {
+      "key": "E01",
+      "upstream": "correct_numeric",
+      "v7": "correct_numeric",
+      "v21": "correct_numeric"
+    },
+    {
+      "key": "E02",
+      "upstream": "wrong_numeric",
+      "v7": "correct_numeric",
+      "v21": "correct_numeric"
+    },
+    {
+      "key": "E03",
+      "upstream": "correct_numeric",
+      "v7": "correct_numeric",
+      "v21": "correct_numeric"
+    },
+    {
+      "key": "E04",
+      "upstream": "correct_numeric",
+      "v7": "correct_numeric",
+      "v21": "correct_numeric"
+    },
+    {
+      "key": "E05",
+      "upstream": "correct_numeric",
+      "v7": "correct_numeric",
+      "v21": "correct_numeric"
+    },
+    {
+      "key": "E06",
+      "upstream": "correct_numeric",
+      "v7": "correct_numeric",
+      "v21": "correct_numeric"
+    },
+    {
+      "key": "E07",
+      "upstream": "correct_numeric",
+      "v7": "correct_numeric",
+      "v21": "correct_numeric"
+    },
+    {
+      "key": "E08",
+      "upstream": "correct_numeric",
+      "v7": "correct_numeric",
+      "v21": "correct_numeric"
+    },
+    {
+      "key": "E09",
+      "upstream": "correct_numeric",
+      "v7": "correct_numeric",
+      "v21": "correct_numeric"
+    },
+    {
+      "key": "E10",
+      "upstream": "error",
+      "v7": "correct_numeric",
+      "v21": "correct_numeric"
+    },
+    {
+      "key": "E11",
+      "upstream": "correct_numeric",
+      "v7": "correct_numeric",
+      "v21": "correct_numeric"
+    },
+    {
+      "key": "E12",
+      "upstream": "error",
+      "v7": "correct_numeric",
+      "v21": "correct_numeric"
+    },
+    {
+      "key": "E13",
+      "upstream": "wrong_numeric",
+      "v7": "correct_numeric",
+      "v21": "correct_numeric"
+    },
+    {
+      "key": "E14",
+      "upstream": "correct_numeric",
+      "v7": "correct_numeric",
+      "v21": "correct_numeric"
+    },
+    {
+      "key": "E15",
+      "upstream": "correct_numeric",
+      "v7": "correct_numeric",
+      "v21": "correct_numeric"
+    },
+    {
+      "key": "E16",
+      "upstream": "correct_numeric",
+      "v7": "correct_numeric",
+      "v21": "correct_numeric"
+    },
+    {
+      "key": "E17",
+      "upstream": "correct_numeric",
+      "v7": "correct_numeric",
+      "v21": "correct_numeric"
+    },
+    {
+      "key": "E18",
+      "upstream": "correct_numeric",
+      "v7": "correct_numeric",
+      "v21": "correct_numeric"
+    },
+    {
+      "key": "X01",
+      "upstream": "correct_numeric",
+      "v7": "unnecessary_refusal",
+      "v21": "correct_numeric"
+    },
+    {
+      "key": "X02",
+      "upstream": "correct_numeric",
+      "v7": "unnecessary_refusal",
+      "v21": "correct_numeric"
+    },
+    {
+      "key": "X03",
+      "upstream": "correct_numeric",
+      "v7": "unnecessary_refusal",
+      "v21": "correct_numeric"
+    },
+    {
+      "key": "X04",
+      "upstream": "correct_numeric",
+      "v7": "unnecessary_refusal",
+      "v21": "correct_numeric"
+    },
+    {
+      "key": "U01",
+      "upstream": "correct_clarification",
+      "v7": "correct_clarification",
+      "v21": "explicit_boundary"
+    },
+    {
+      "key": "U02",
+      "upstream": "correct_clarification",
+      "v7": "correct_clarification",
+      "v21": "explicit_boundary"
+    },
+    {
+      "key": "U03",
+      "upstream": "correct_clarification",
+      "v7": "correct_clarification",
+      "v21": "explicit_boundary"
+    },
+    {
+      "key": "U04",
+      "upstream": "correct_clarification",
+      "v7": "correct_clarification",
+      "v21": "explicit_boundary"
+    }
+  ]
+}

@@ -1,0 +1,968 @@
+{
+  "candidate_manifest": "ec3e36a69089f16a9f20dad7fd644d8ad9ac1cd4735f4eabf57af17f2372f3a0",
+  "historical_protocol": "b68fdf8e05c30d1db6497acbfe09ed693e43232ce487d149565b7a574ce640d5",
+  "historical_results": "e3800312d9483d6cf13a8f81425acb9c1ea9d16c5eaf3829ac1e8064b501d25d",
+  "archive": [
+    {
+      "key": "E01",
+      "question": "2017年5月全部状态的下单订单量是多少？只返回数量。",
+      "metrics": [
+        "orders"
+      ],
+      "start": "2017-05-01",
+      "end": "2017-06-01",
+      "status": "delivered",
+      "all_status": true,
+      "reference_rows": [
+        [
+          3700
+        ]
+      ],
+      "kinds": [
+        "count"
+      ],
+      "ordered": false,
+      "reference_sql": "WITH i AS (SELECT order_id,SUM(price) goods FROM public.order_items GROUP BY order_id),p AS (SELECT order_id,SUM(payment_value) paid FROM public.order_payments GROUP BY order_id),t AS (SELECT o.order_id,o.order_status,c.customer_state,TO_CHAR(o.order_purchase_timestamp,'YYYY-MM') AS order_period,i.goods,p.paid FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id LEFT JOIN i ON i.order_id=o.order_id LEFT JOIN p ON p.order_id=o.order_id WHERE o.order_purchase_timestamp>='2017-05-01' AND o.order_purchase_timestamp<'2017-06-01') SELECT COUNT(*) AS m0 FROM t",
+      "sql": "WITH i AS (SELECT order_id,SUM(price) goods FROM public.order_items GROUP BY order_id),p AS (SELECT order_id,SUM(payment_value) paid FROM public.order_payments GROUP BY order_id),t AS (SELECT o.order_id,o.order_status,c.customer_state,TO_CHAR(o.order_purchase_timestamp,'YYYY-MM') AS order_period,i.goods,p.paid FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id LEFT JOIN i ON i.order_id=o.order_id LEFT JOIN p ON p.order_id=o.order_id WHERE o.order_purchase_timestamp>='2017-05-01' AND o.order_purchase_timestamp<'2017-06-01') SELECT COUNT(*) AS m0 FROM t",
+      "params": []
+    },
+    {
+      "key": "E02",
+      "question": "2018年4月MG州已送达订单的商品成交额是多少BRL？",
+      "metrics": [
+        "gmv"
+      ],
+      "start": "2018-04-01",
+      "end": "2018-05-01",
+      "status": "delivered",
+      "state": "MG",
+      "reference_rows": [
+        [
+          109851.5
+        ]
+      ],
+      "kinds": [
+        "money"
+      ],
+      "ordered": false,
+      "reference_sql": "WITH i AS (SELECT order_id,SUM(price) goods FROM public.order_items GROUP BY order_id),p AS (SELECT order_id,SUM(payment_value) paid FROM public.order_payments GROUP BY order_id),t AS (SELECT o.order_id,o.order_status,c.customer_state,TO_CHAR(o.order_purchase_timestamp,'YYYY-MM') AS order_period,i.goods,p.paid FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id LEFT JOIN i ON i.order_id=o.order_id LEFT JOIN p ON p.order_id=o.order_id WHERE o.order_purchase_timestamp>='2018-04-01' AND o.order_purchase_timestamp<'2018-05-01' AND c.customer_state='MG' AND o.order_status='delivered') SELECT SUM(goods) AS m0 FROM t",
+      "sql": "WITH i AS (SELECT order_id,SUM(price) goods FROM public.order_items GROUP BY order_id),p AS (SELECT order_id,SUM(payment_value) paid FROM public.order_payments GROUP BY order_id),t AS (SELECT o.order_id,o.order_status,c.customer_state,TO_CHAR(o.order_purchase_timestamp,'YYYY-MM') AS order_period,i.goods,p.paid FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id LEFT JOIN i ON i.order_id=o.order_id LEFT JOIN p ON p.order_id=o.order_id WHERE o.order_purchase_timestamp>='2018-04-01' AND o.order_purchase_timestamp<'2018-05-01' AND c.customer_state='MG' AND o.order_status='delivered') SELECT SUM(goods) AS m0 FROM t",
+      "params": []
+    },
+    {
+      "key": "E03",
+      "question": "2017年第三季度已送达订单的支付总额是多少BRL？",
+      "metrics": [
+        "payments"
+      ],
+      "start": "2017-07-01",
+      "end": "2017-10-01",
+      "status": "delivered",
+      "reference_rows": [
+        [
+          1913574.53
+        ]
+      ],
+      "kinds": [
+        "money"
+      ],
+      "ordered": false,
+      "reference_sql": "WITH i AS (SELECT order_id,SUM(price) goods FROM public.order_items GROUP BY order_id),p AS (SELECT order_id,SUM(payment_value) paid FROM public.order_payments GROUP BY order_id),t AS (SELECT o.order_id,o.order_status,c.customer_state,TO_CHAR(o.order_purchase_timestamp,'YYYY-MM') AS order_period,i.goods,p.paid FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id LEFT JOIN i ON i.order_id=o.order_id LEFT JOIN p ON p.order_id=o.order_id WHERE o.order_purchase_timestamp>='2017-07-01' AND o.order_purchase_timestamp<'2017-10-01' AND o.order_status='delivered') SELECT SUM(paid) AS m0 FROM t",
+      "sql": "WITH i AS (SELECT order_id,SUM(price) goods FROM public.order_items GROUP BY order_id),p AS (SELECT order_id,SUM(payment_value) paid FROM public.order_payments GROUP BY order_id),t AS (SELECT o.order_id,o.order_status,c.customer_state,TO_CHAR(o.order_purchase_timestamp,'YYYY-MM') AS order_period,i.goods,p.paid FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id LEFT JOIN i ON i.order_id=o.order_id LEFT JOIN p ON p.order_id=o.order_id WHERE o.order_purchase_timestamp>='2017-07-01' AND o.order_purchase_timestamp<'2017-10-01' AND o.order_status='delivered') SELECT SUM(paid) AS m0 FROM t",
+      "params": []
+    },
+    {
+      "key": "E04",
+      "question": "2018年6月RJ州的支付客单价是多少？不要四舍五入。",
+      "metrics": [
+        "aov"
+      ],
+      "start": "2018-06-01",
+      "end": "2018-07-01",
+      "status": "delivered",
+      "state": "RJ",
+      "reference_rows": [
+        [
+          168.66545968882602
+        ]
+      ],
+      "kinds": [
+        "ratio"
+      ],
+      "ordered": false,
+      "reference_sql": "WITH i AS (SELECT order_id,SUM(price) goods FROM public.order_items GROUP BY order_id),p AS (SELECT order_id,SUM(payment_value) paid FROM public.order_payments GROUP BY order_id),t AS (SELECT o.order_id,o.order_status,c.customer_state,TO_CHAR(o.order_purchase_timestamp,'YYYY-MM') AS order_period,i.goods,p.paid FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id LEFT JOIN i ON i.order_id=o.order_id LEFT JOIN p ON p.order_id=o.order_id WHERE o.order_purchase_timestamp>='2018-06-01' AND o.order_purchase_timestamp<'2018-07-01' AND c.customer_state='RJ' AND o.order_status='delivered') SELECT AVG(paid) AS m0 FROM t",
+      "sql": "WITH i AS (SELECT order_id,SUM(price) goods FROM public.order_items GROUP BY order_id),p AS (SELECT order_id,SUM(payment_value) paid FROM public.order_payments GROUP BY order_id),t AS (SELECT o.order_id,o.order_status,c.customer_state,TO_CHAR(o.order_purchase_timestamp,'YYYY-MM') AS order_period,i.goods,p.paid FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id LEFT JOIN i ON i.order_id=o.order_id LEFT JOIN p ON p.order_id=o.order_id WHERE o.order_purchase_timestamp>='2018-06-01' AND o.order_purchase_timestamp<'2018-07-01' AND c.customer_state='RJ' AND o.order_status='delivered') SELECT AVG(paid) AS m0 FROM t",
+      "params": []
+    },
+    {
+      "key": "E05",
+      "question": "2017年11月商品成交额最高的4个客户州是什么？按金额降序返回州和金额。",
+      "metrics": [
+        "gmv"
+      ],
+      "start": "2017-11-01",
+      "end": "2017-12-01",
+      "status": "delivered",
+      "group": "state",
+      "top": 4,
+      "reference_rows": [
+        [
+          "SP",
+          350790.18
+        ],
+        [
+          "RJ",
+          147782.4
+        ],
+        [
+          "MG",
+          132686.09
+        ],
+        [
+          "RS",
+          57463.27
+        ]
+      ],
+      "kinds": [
+        "text",
+        "money"
+      ],
+      "ordered": true,
+      "reference_sql": "WITH i AS (SELECT order_id,SUM(price) goods FROM public.order_items GROUP BY order_id),p AS (SELECT order_id,SUM(payment_value) paid FROM public.order_payments GROUP BY order_id),t AS (SELECT o.order_id,o.order_status,c.customer_state,TO_CHAR(o.order_purchase_timestamp,'YYYY-MM') AS order_period,i.goods,p.paid FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id LEFT JOIN i ON i.order_id=o.order_id LEFT JOIN p ON p.order_id=o.order_id WHERE o.order_purchase_timestamp>='2017-11-01' AND o.order_purchase_timestamp<'2017-12-01' AND o.order_status='delivered') SELECT customer_state,SUM(goods) AS m0 FROM t GROUP BY customer_state ORDER BY m0 DESC,customer_state ASC LIMIT 4",
+      "sql": "WITH i AS (SELECT order_id,SUM(price) goods FROM public.order_items GROUP BY order_id),p AS (SELECT order_id,SUM(payment_value) paid FROM public.order_payments GROUP BY order_id),t AS (SELECT o.order_id,o.order_status,c.customer_state,TO_CHAR(o.order_purchase_timestamp,'YYYY-MM') AS order_period,i.goods,p.paid FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id LEFT JOIN i ON i.order_id=o.order_id LEFT JOIN p ON p.order_id=o.order_id WHERE o.order_purchase_timestamp>='2017-11-01' AND o.order_purchase_timestamp<'2017-12-01' AND o.order_status='delivered') SELECT customer_state,SUM(goods) AS m0 FROM t GROUP BY customer_state ORDER BY m0 DESC,customer_state ASC LIMIT 4",
+      "params": []
+    },
+    {
+      "key": "E06",
+      "question": "2018年上半年每个月已送达订单数和商品成交额是多少？按月份升序返回月份、订单数、金额。",
+      "metrics": [
+        "delivered_orders",
+        "gmv"
+      ],
+      "start": "2018-01-01",
+      "end": "2018-07-01",
+      "status": "delivered",
+      "group": "month",
+      "ordered": true,
+      "reference_rows": [
+        [
+          "2018-01",
+          7069,
+          924645.0
+        ],
+        [
+          "2018-02",
+          6555,
+          826437.13
+        ],
+        [
+          "2018-03",
+          7003,
+          953356.25
+        ],
+        [
+          "2018-04",
+          6798,
+          973534.09
+        ],
+        [
+          "2018-05",
+          6749,
+          977544.69
+        ],
+        [
+          "2018-06",
+          6099,
+          856077.86
+        ]
+      ],
+      "kinds": [
+        "text",
+        "count",
+        "money"
+      ],
+      "reference_sql": "WITH i AS (SELECT order_id,SUM(price) goods FROM public.order_items GROUP BY order_id),p AS (SELECT order_id,SUM(payment_value) paid FROM public.order_payments GROUP BY order_id),t AS (SELECT o.order_id,o.order_status,c.customer_state,TO_CHAR(o.order_purchase_timestamp,'YYYY-MM') AS order_period,i.goods,p.paid FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id LEFT JOIN i ON i.order_id=o.order_id LEFT JOIN p ON p.order_id=o.order_id WHERE o.order_purchase_timestamp>='2018-01-01' AND o.order_purchase_timestamp<'2018-07-01' AND o.order_status='delivered') SELECT order_period,COUNT(*) AS m0,SUM(goods) AS m1 FROM t GROUP BY order_period ORDER BY order_period",
+      "sql": "WITH i AS (SELECT order_id,SUM(price) goods FROM public.order_items GROUP BY order_id),p AS (SELECT order_id,SUM(payment_value) paid FROM public.order_payments GROUP BY order_id),t AS (SELECT o.order_id,o.order_status,c.customer_state,TO_CHAR(o.order_purchase_timestamp,'YYYY-MM') AS order_period,i.goods,p.paid FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id LEFT JOIN i ON i.order_id=o.order_id LEFT JOIN p ON p.order_id=o.order_id WHERE o.order_purchase_timestamp>='2018-01-01' AND o.order_purchase_timestamp<'2018-07-01' AND o.order_status='delivered') SELECT order_period,COUNT(*) AS m0,SUM(goods) AS m1 FROM t GROUP BY order_period ORDER BY order_period",
+      "params": []
+    },
+    {
+      "key": "E07",
+      "question": "2017年8月除RJ州之外，已送达订单的商品成交额合计多少？",
+      "metrics": [
+        "gmv"
+      ],
+      "start": "2017-08-01",
+      "end": "2017-09-01",
+      "status": "delivered",
+      "excluded_state": "RJ",
+      "reference_rows": [
+        [
+          478365.41
+        ]
+      ],
+      "kinds": [
+        "money"
+      ],
+      "ordered": false,
+      "reference_sql": "WITH i AS (SELECT order_id,SUM(price) goods FROM public.order_items GROUP BY order_id),p AS (SELECT order_id,SUM(payment_value) paid FROM public.order_payments GROUP BY order_id),t AS (SELECT o.order_id,o.order_status,c.customer_state,TO_CHAR(o.order_purchase_timestamp,'YYYY-MM') AS order_period,i.goods,p.paid FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id LEFT JOIN i ON i.order_id=o.order_id LEFT JOIN p ON p.order_id=o.order_id WHERE o.order_purchase_timestamp>='2017-08-01' AND o.order_purchase_timestamp<'2017-09-01' AND c.customer_state<>'RJ' AND o.order_status='delivered') SELECT SUM(goods) AS m0 FROM t",
+      "sql": "WITH i AS (SELECT order_id,SUM(price) goods FROM public.order_items GROUP BY order_id),p AS (SELECT order_id,SUM(payment_value) paid FROM public.order_payments GROUP BY order_id),t AS (SELECT o.order_id,o.order_status,c.customer_state,TO_CHAR(o.order_purchase_timestamp,'YYYY-MM') AS order_period,i.goods,p.paid FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id LEFT JOIN i ON i.order_id=o.order_id LEFT JOIN p ON p.order_id=o.order_id WHERE o.order_purchase_timestamp>='2017-08-01' AND o.order_purchase_timestamp<'2017-09-01' AND c.customer_state<>'RJ' AND o.order_status='delivered') SELECT SUM(goods) AS m0 FROM t",
+      "params": []
+    },
+    {
+      "key": "E08",
+      "question": "2018年2月SP州状态不是delivered的订单量是多少？",
+      "metrics": [
+        "orders"
+      ],
+      "start": "2018-02-01",
+      "end": "2018-03-01",
+      "status": "delivered",
+      "state": "SP",
+      "not_status": "delivered",
+      "reference_rows": [
+        [
+          71
+        ]
+      ],
+      "kinds": [
+        "count"
+      ],
+      "ordered": false,
+      "reference_sql": "WITH i AS (SELECT order_id,SUM(price) goods FROM public.order_items GROUP BY order_id),p AS (SELECT order_id,SUM(payment_value) paid FROM public.order_payments GROUP BY order_id),t AS (SELECT o.order_id,o.order_status,c.customer_state,TO_CHAR(o.order_purchase_timestamp,'YYYY-MM') AS order_period,i.goods,p.paid FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id LEFT JOIN i ON i.order_id=o.order_id LEFT JOIN p ON p.order_id=o.order_id WHERE o.order_purchase_timestamp>='2018-02-01' AND o.order_purchase_timestamp<'2018-03-01' AND c.customer_state='SP' AND o.order_status<>'delivered') SELECT COUNT(*) AS m0 FROM t",
+      "sql": "WITH i AS (SELECT order_id,SUM(price) goods FROM public.order_items GROUP BY order_id),p AS (SELECT order_id,SUM(payment_value) paid FROM public.order_payments GROUP BY order_id),t AS (SELECT o.order_id,o.order_status,c.customer_state,TO_CHAR(o.order_purchase_timestamp,'YYYY-MM') AS order_period,i.goods,p.paid FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id LEFT JOIN i ON i.order_id=o.order_id LEFT JOIN p ON p.order_id=o.order_id WHERE o.order_purchase_timestamp>='2018-02-01' AND o.order_purchase_timestamp<'2018-03-01' AND c.customer_state='SP' AND o.order_status<>'delivered') SELECT COUNT(*) AS m0 FROM t",
+      "params": []
+    },
+    {
+      "key": "E09",
+      "question": "2017年9月MG州订单支付总额不少于220BRL的已送达订单数是多少？",
+      "metrics": [
+        "orders"
+      ],
+      "start": "2017-09-01",
+      "end": "2017-10-01",
+      "status": "delivered",
+      "state": "MG",
+      "amount": [
+        "gte",
+        "220"
+      ],
+      "reference_rows": [
+        [
+          83
+        ]
+      ],
+      "kinds": [
+        "count"
+      ],
+      "ordered": false,
+      "reference_sql": "WITH i AS (SELECT order_id,SUM(price) goods FROM public.order_items GROUP BY order_id),p AS (SELECT order_id,SUM(payment_value) paid FROM public.order_payments GROUP BY order_id),t AS (SELECT o.order_id,o.order_status,c.customer_state,TO_CHAR(o.order_purchase_timestamp,'YYYY-MM') AS order_period,i.goods,p.paid FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id LEFT JOIN i ON i.order_id=o.order_id LEFT JOIN p ON p.order_id=o.order_id WHERE o.order_purchase_timestamp>='2017-09-01' AND o.order_purchase_timestamp<'2017-10-01' AND c.customer_state='MG' AND o.order_status='delivered' AND p.paid>=220) SELECT COUNT(*) AS m0 FROM t",
+      "sql": "WITH i AS (SELECT order_id,SUM(price) goods FROM public.order_items GROUP BY order_id),p AS (SELECT order_id,SUM(payment_value) paid FROM public.order_payments GROUP BY order_id),t AS (SELECT o.order_id,o.order_status,c.customer_state,TO_CHAR(o.order_purchase_timestamp,'YYYY-MM') AS order_period,i.goods,p.paid FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id LEFT JOIN i ON i.order_id=o.order_id LEFT JOIN p ON p.order_id=o.order_id WHERE o.order_purchase_timestamp>='2017-09-01' AND o.order_purchase_timestamp<'2017-10-01' AND c.customer_state='MG' AND o.order_status='delivered' AND p.paid>=220) SELECT COUNT(*) AS m0 FROM t",
+      "params": []
+    },
+    {
+      "key": "E10",
+      "question": "2018年3月已送达订单中不采用信用卡的支付记录金额合计是多少？",
+      "metrics": [
+        "payments"
+      ],
+      "start": "2018-03-01",
+      "end": "2018-04-01",
+      "status": "delivered",
+      "payment": [
+        "ne",
+        "credit_card"
+      ],
+      "reference_rows": [
+        [
+          219280.28
+        ]
+      ],
+      "kinds": [
+        "money"
+      ],
+      "ordered": false,
+      "reference_sql": "WITH i AS (SELECT order_id,SUM(price) goods FROM public.order_items GROUP BY order_id),p AS (SELECT order_id,SUM(payment_value) paid FROM public.order_payments GROUP BY order_id),t AS (SELECT o.order_id,o.order_status,c.customer_state,TO_CHAR(o.order_purchase_timestamp,'YYYY-MM') AS order_period,i.goods,p.paid FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id LEFT JOIN i ON i.order_id=o.order_id LEFT JOIN p ON p.order_id=o.order_id WHERE o.order_purchase_timestamp>='2018-03-01' AND o.order_purchase_timestamp<'2018-04-01' AND o.order_status='delivered'),records AS (SELECT t.*,r.payment_value FROM t JOIN public.order_payments r ON r.order_id=t.order_id WHERE r.payment_type<>'credit_card') SELECT SUM(payment_value) AS m0 FROM records",
+      "sql": "WITH i AS (SELECT order_id,SUM(price) goods FROM public.order_items GROUP BY order_id),p AS (SELECT order_id,SUM(payment_value) paid FROM public.order_payments GROUP BY order_id),t AS (SELECT o.order_id,o.order_status,c.customer_state,TO_CHAR(o.order_purchase_timestamp,'YYYY-MM') AS order_period,i.goods,p.paid FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id LEFT JOIN i ON i.order_id=o.order_id LEFT JOIN p ON p.order_id=o.order_id WHERE o.order_purchase_timestamp>='2018-03-01' AND o.order_purchase_timestamp<'2018-04-01' AND o.order_status='delivered'),records AS (SELECT t.*,r.payment_value FROM t JOIN public.order_payments r ON r.order_id=t.order_id WHERE r.payment_type<>'credit_card') SELECT SUM(payment_value) AS m0 FROM records",
+      "params": []
+    },
+    {
+      "key": "E11",
+      "question": "2017年12月已送达订单中没用借记卡的支付记录金额合计是多少？",
+      "metrics": [
+        "payments"
+      ],
+      "start": "2017-12-01",
+      "end": "2018-01-01",
+      "status": "delivered",
+      "payment": [
+        "ne",
+        "debit_card"
+      ],
+      "reference_rows": [
+        [
+          836296.34
+        ]
+      ],
+      "kinds": [
+        "money"
+      ],
+      "ordered": false,
+      "reference_sql": "WITH i AS (SELECT order_id,SUM(price) goods FROM public.order_items GROUP BY order_id),p AS (SELECT order_id,SUM(payment_value) paid FROM public.order_payments GROUP BY order_id),t AS (SELECT o.order_id,o.order_status,c.customer_state,TO_CHAR(o.order_purchase_timestamp,'YYYY-MM') AS order_period,i.goods,p.paid FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id LEFT JOIN i ON i.order_id=o.order_id LEFT JOIN p ON p.order_id=o.order_id WHERE o.order_purchase_timestamp>='2017-12-01' AND o.order_purchase_timestamp<'2018-01-01' AND o.order_status='delivered'),records AS (SELECT t.*,r.payment_value FROM t JOIN public.order_payments r ON r.order_id=t.order_id WHERE r.payment_type<>'debit_card') SELECT SUM(payment_value) AS m0 FROM records",
+      "sql": "WITH i AS (SELECT order_id,SUM(price) goods FROM public.order_items GROUP BY order_id),p AS (SELECT order_id,SUM(payment_value) paid FROM public.order_payments GROUP BY order_id),t AS (SELECT o.order_id,o.order_status,c.customer_state,TO_CHAR(o.order_purchase_timestamp,'YYYY-MM') AS order_period,i.goods,p.paid FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id LEFT JOIN i ON i.order_id=o.order_id LEFT JOIN p ON p.order_id=o.order_id WHERE o.order_purchase_timestamp>='2017-12-01' AND o.order_purchase_timestamp<'2018-01-01' AND o.order_status='delivered'),records AS (SELECT t.*,r.payment_value FROM t JOIN public.order_payments r ON r.order_id=t.order_id WHERE r.payment_type<>'debit_card') SELECT SUM(payment_value) AS m0 FROM records",
+      "params": []
+    },
+    {
+      "key": "E12",
+      "question": "2018年6月已送达订单中排除voucher的支付记录金额合计是多少？",
+      "metrics": [
+        "payments"
+      ],
+      "start": "2018-06-01",
+      "end": "2018-07-01",
+      "status": "delivered",
+      "payment": [
+        "ne",
+        "voucher"
+      ],
+      "reference_rows": [
+        [
+          988935.82
+        ]
+      ],
+      "kinds": [
+        "money"
+      ],
+      "ordered": false,
+      "reference_sql": "WITH i AS (SELECT order_id,SUM(price) goods FROM public.order_items GROUP BY order_id),p AS (SELECT order_id,SUM(payment_value) paid FROM public.order_payments GROUP BY order_id),t AS (SELECT o.order_id,o.order_status,c.customer_state,TO_CHAR(o.order_purchase_timestamp,'YYYY-MM') AS order_period,i.goods,p.paid FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id LEFT JOIN i ON i.order_id=o.order_id LEFT JOIN p ON p.order_id=o.order_id WHERE o.order_purchase_timestamp>='2018-06-01' AND o.order_purchase_timestamp<'2018-07-01' AND o.order_status='delivered'),records AS (SELECT t.*,r.payment_value FROM t JOIN public.order_payments r ON r.order_id=t.order_id WHERE r.payment_type<>'voucher') SELECT SUM(payment_value) AS m0 FROM records",
+      "sql": "WITH i AS (SELECT order_id,SUM(price) goods FROM public.order_items GROUP BY order_id),p AS (SELECT order_id,SUM(payment_value) paid FROM public.order_payments GROUP BY order_id),t AS (SELECT o.order_id,o.order_status,c.customer_state,TO_CHAR(o.order_purchase_timestamp,'YYYY-MM') AS order_period,i.goods,p.paid FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id LEFT JOIN i ON i.order_id=o.order_id LEFT JOIN p ON p.order_id=o.order_id WHERE o.order_purchase_timestamp>='2018-06-01' AND o.order_purchase_timestamp<'2018-07-01' AND o.order_status='delivered'),records AS (SELECT t.*,r.payment_value FROM t JOIN public.order_payments r ON r.order_id=t.order_id WHERE r.payment_type<>'voucher') SELECT SUM(payment_value) AS m0 FROM records",
+      "params": []
+    },
+    {
+      "key": "E13",
+      "question": "2017年10月MG州订单支付总额超过160BRL的已送达订单，商品成交额和订单数分别是多少？按这个顺序返回。",
+      "metrics": [
+        "gmv",
+        "orders"
+      ],
+      "start": "2017-10-01",
+      "end": "2017-11-01",
+      "status": "delivered",
+      "state": "MG",
+      "amount": [
+        "gt",
+        "160"
+      ],
+      "reference_rows": [
+        [
+          56776.63,
+          156
+        ]
+      ],
+      "kinds": [
+        "money",
+        "count"
+      ],
+      "ordered": false,
+      "reference_sql": "WITH i AS (SELECT order_id,SUM(price) goods FROM public.order_items GROUP BY order_id),p AS (SELECT order_id,SUM(payment_value) paid FROM public.order_payments GROUP BY order_id),t AS (SELECT o.order_id,o.order_status,c.customer_state,TO_CHAR(o.order_purchase_timestamp,'YYYY-MM') AS order_period,i.goods,p.paid FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id LEFT JOIN i ON i.order_id=o.order_id LEFT JOIN p ON p.order_id=o.order_id WHERE o.order_purchase_timestamp>='2017-10-01' AND o.order_purchase_timestamp<'2017-11-01' AND c.customer_state='MG' AND o.order_status='delivered' AND p.paid>160) SELECT SUM(goods) AS m0,COUNT(*) AS m1 FROM t",
+      "sql": "WITH i AS (SELECT order_id,SUM(price) goods FROM public.order_items GROUP BY order_id),p AS (SELECT order_id,SUM(payment_value) paid FROM public.order_payments GROUP BY order_id),t AS (SELECT o.order_id,o.order_status,c.customer_state,TO_CHAR(o.order_purchase_timestamp,'YYYY-MM') AS order_period,i.goods,p.paid FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id LEFT JOIN i ON i.order_id=o.order_id LEFT JOIN p ON p.order_id=o.order_id WHERE o.order_purchase_timestamp>='2017-10-01' AND o.order_purchase_timestamp<'2017-11-01' AND c.customer_state='MG' AND o.order_status='delivered' AND p.paid>160) SELECT SUM(goods) AS m0,COUNT(*) AS m1 FROM t",
+      "params": []
+    },
+    {
+      "key": "E14",
+      "question": "2018年5月排除MG州，已送达订单支付总额和商品成交额分别是多少？按这个顺序返回。",
+      "metrics": [
+        "payments",
+        "gmv"
+      ],
+      "start": "2018-05-01",
+      "end": "2018-06-01",
+      "status": "delivered",
+      "excluded_state": "MG",
+      "reference_rows": [
+        [
+          1009325.89,
+          875766.34
+        ]
+      ],
+      "kinds": [
+        "money",
+        "money"
+      ],
+      "ordered": false,
+      "reference_sql": "WITH i AS (SELECT order_id,SUM(price) goods FROM public.order_items GROUP BY order_id),p AS (SELECT order_id,SUM(payment_value) paid FROM public.order_payments GROUP BY order_id),t AS (SELECT o.order_id,o.order_status,c.customer_state,TO_CHAR(o.order_purchase_timestamp,'YYYY-MM') AS order_period,i.goods,p.paid FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id LEFT JOIN i ON i.order_id=o.order_id LEFT JOIN p ON p.order_id=o.order_id WHERE o.order_purchase_timestamp>='2018-05-01' AND o.order_purchase_timestamp<'2018-06-01' AND c.customer_state<>'MG' AND o.order_status='delivered') SELECT SUM(paid) AS m0,SUM(goods) AS m1 FROM t",
+      "sql": "WITH i AS (SELECT order_id,SUM(price) goods FROM public.order_items GROUP BY order_id),p AS (SELECT order_id,SUM(payment_value) paid FROM public.order_payments GROUP BY order_id),t AS (SELECT o.order_id,o.order_status,c.customer_state,TO_CHAR(o.order_purchase_timestamp,'YYYY-MM') AS order_period,i.goods,p.paid FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id LEFT JOIN i ON i.order_id=o.order_id LEFT JOIN p ON p.order_id=o.order_id WHERE o.order_purchase_timestamp>='2018-05-01' AND o.order_purchase_timestamp<'2018-06-01' AND c.customer_state<>'MG' AND o.order_status='delivered') SELECT SUM(paid) AS m0,SUM(goods) AS m1 FROM t",
+      "params": []
+    },
+    {
+      "key": "E15",
+      "question": "2017年6月排除RJ州，已送达订单数和支付客单价分别是多少？",
+      "metrics": [
+        "delivered_orders",
+        "aov"
+      ],
+      "start": "2017-06-01",
+      "end": "2017-07-01",
+      "status": "delivered",
+      "excluded_state": "RJ",
+      "reference_rows": [
+        [
+          2736,
+          156.55572002923978
+        ]
+      ],
+      "kinds": [
+        "count",
+        "ratio"
+      ],
+      "ordered": false,
+      "reference_sql": "WITH i AS (SELECT order_id,SUM(price) goods FROM public.order_items GROUP BY order_id),p AS (SELECT order_id,SUM(payment_value) paid FROM public.order_payments GROUP BY order_id),t AS (SELECT o.order_id,o.order_status,c.customer_state,TO_CHAR(o.order_purchase_timestamp,'YYYY-MM') AS order_period,i.goods,p.paid FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id LEFT JOIN i ON i.order_id=o.order_id LEFT JOIN p ON p.order_id=o.order_id WHERE o.order_purchase_timestamp>='2017-06-01' AND o.order_purchase_timestamp<'2017-07-01' AND c.customer_state<>'RJ' AND o.order_status='delivered') SELECT COUNT(*) AS m0,AVG(paid) AS m1 FROM t",
+      "sql": "WITH i AS (SELECT order_id,SUM(price) goods FROM public.order_items GROUP BY order_id),p AS (SELECT order_id,SUM(payment_value) paid FROM public.order_payments GROUP BY order_id),t AS (SELECT o.order_id,o.order_status,c.customer_state,TO_CHAR(o.order_purchase_timestamp,'YYYY-MM') AS order_period,i.goods,p.paid FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id LEFT JOIN i ON i.order_id=o.order_id LEFT JOIN p ON p.order_id=o.order_id WHERE o.order_purchase_timestamp>='2017-06-01' AND o.order_purchase_timestamp<'2017-07-01' AND c.customer_state<>'RJ' AND o.order_status='delivered') SELECT COUNT(*) AS m0,AVG(paid) AS m1 FROM t",
+      "params": []
+    },
+    {
+      "key": "E16",
+      "question": "2018年7月SP州订单支付总额小于190BRL的已送达订单，返回订单数、商品成交额。",
+      "metrics": [
+        "orders",
+        "gmv"
+      ],
+      "start": "2018-07-01",
+      "end": "2018-08-01",
+      "status": "delivered",
+      "state": "SP",
+      "amount": [
+        "lt",
+        "190"
+      ],
+      "reference_rows": [
+        [
+          2218,
+          155175.69
+        ]
+      ],
+      "kinds": [
+        "count",
+        "money"
+      ],
+      "ordered": false,
+      "reference_sql": "WITH i AS (SELECT order_id,SUM(price) goods FROM public.order_items GROUP BY order_id),p AS (SELECT order_id,SUM(payment_value) paid FROM public.order_payments GROUP BY order_id),t AS (SELECT o.order_id,o.order_status,c.customer_state,TO_CHAR(o.order_purchase_timestamp,'YYYY-MM') AS order_period,i.goods,p.paid FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id LEFT JOIN i ON i.order_id=o.order_id LEFT JOIN p ON p.order_id=o.order_id WHERE o.order_purchase_timestamp>='2018-07-01' AND o.order_purchase_timestamp<'2018-08-01' AND c.customer_state='SP' AND o.order_status='delivered' AND p.paid<190) SELECT COUNT(*) AS m0,SUM(goods) AS m1 FROM t",
+      "sql": "WITH i AS (SELECT order_id,SUM(price) goods FROM public.order_items GROUP BY order_id),p AS (SELECT order_id,SUM(payment_value) paid FROM public.order_payments GROUP BY order_id),t AS (SELECT o.order_id,o.order_status,c.customer_state,TO_CHAR(o.order_purchase_timestamp,'YYYY-MM') AS order_period,i.goods,p.paid FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id LEFT JOIN i ON i.order_id=o.order_id LEFT JOIN p ON p.order_id=o.order_id WHERE o.order_purchase_timestamp>='2018-07-01' AND o.order_purchase_timestamp<'2018-08-01' AND c.customer_state='SP' AND o.order_status='delivered' AND p.paid<190) SELECT COUNT(*) AS m0,SUM(goods) AS m1 FROM t",
+      "params": []
+    },
+    {
+      "key": "E17",
+      "question": "时间和地区不变，改查已送达订单数和支付客单价，按这个顺序返回。",
+      "metrics": [
+        "delivered_orders",
+        "aov"
+      ],
+      "start": "2018-05-01",
+      "end": "2018-06-01",
+      "status": "delivered",
+      "excluded_state": "MG",
+      "parent": "E14",
+      "reference_rows": [
+        [
+          5998,
+          168.2770740246749
+        ]
+      ],
+      "kinds": [
+        "count",
+        "ratio"
+      ],
+      "ordered": false,
+      "reference_sql": "WITH i AS (SELECT order_id,SUM(price) goods FROM public.order_items GROUP BY order_id),p AS (SELECT order_id,SUM(payment_value) paid FROM public.order_payments GROUP BY order_id),t AS (SELECT o.order_id,o.order_status,c.customer_state,TO_CHAR(o.order_purchase_timestamp,'YYYY-MM') AS order_period,i.goods,p.paid FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id LEFT JOIN i ON i.order_id=o.order_id LEFT JOIN p ON p.order_id=o.order_id WHERE o.order_purchase_timestamp>='2018-05-01' AND o.order_purchase_timestamp<'2018-06-01' AND c.customer_state<>'MG' AND o.order_status='delivered') SELECT COUNT(*) AS m0,AVG(paid) AS m1 FROM t",
+      "sql": "WITH i AS (SELECT order_id,SUM(price) goods FROM public.order_items GROUP BY order_id),p AS (SELECT order_id,SUM(payment_value) paid FROM public.order_payments GROUP BY order_id),t AS (SELECT o.order_id,o.order_status,c.customer_state,TO_CHAR(o.order_purchase_timestamp,'YYYY-MM') AS order_period,i.goods,p.paid FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id LEFT JOIN i ON i.order_id=o.order_id LEFT JOIN p ON p.order_id=o.order_id WHERE o.order_purchase_timestamp>='2018-05-01' AND o.order_purchase_timestamp<'2018-06-01' AND c.customer_state<>'MG' AND o.order_status='delivered') SELECT COUNT(*) AS m0,AVG(paid) AS m1 FROM t",
+      "params": []
+    },
+    {
+      "key": "E18",
+      "question": "月份不变，改查使用信用卡的支付记录金额合计。",
+      "metrics": [
+        "payments"
+      ],
+      "start": "2018-03-01",
+      "end": "2018-04-01",
+      "status": "delivered",
+      "payment": [
+        "eq",
+        "credit_card"
+      ],
+      "parent": "E10",
+      "reference_rows": [
+        [
+          901397.72
+        ]
+      ],
+      "kinds": [
+        "money"
+      ],
+      "ordered": false,
+      "reference_sql": "WITH i AS (SELECT order_id,SUM(price) goods FROM public.order_items GROUP BY order_id),p AS (SELECT order_id,SUM(payment_value) paid FROM public.order_payments GROUP BY order_id),t AS (SELECT o.order_id,o.order_status,c.customer_state,TO_CHAR(o.order_purchase_timestamp,'YYYY-MM') AS order_period,i.goods,p.paid FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id LEFT JOIN i ON i.order_id=o.order_id LEFT JOIN p ON p.order_id=o.order_id WHERE o.order_purchase_timestamp>='2018-03-01' AND o.order_purchase_timestamp<'2018-04-01' AND o.order_status='delivered'),records AS (SELECT t.*,r.payment_value FROM t JOIN public.order_payments r ON r.order_id=t.order_id WHERE r.payment_type='credit_card') SELECT SUM(payment_value) AS m0 FROM records",
+      "sql": "WITH i AS (SELECT order_id,SUM(price) goods FROM public.order_items GROUP BY order_id),p AS (SELECT order_id,SUM(payment_value) paid FROM public.order_payments GROUP BY order_id),t AS (SELECT o.order_id,o.order_status,c.customer_state,TO_CHAR(o.order_purchase_timestamp,'YYYY-MM') AS order_period,i.goods,p.paid FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id LEFT JOIN i ON i.order_id=o.order_id LEFT JOIN p ON p.order_id=o.order_id WHERE o.order_purchase_timestamp>='2018-03-01' AND o.order_purchase_timestamp<'2018-04-01' AND o.order_status='delivered'),records AS (SELECT t.*,r.payment_value FROM t JOIN public.order_payments r ON r.order_id=t.order_id WHERE r.payment_type='credit_card') SELECT SUM(payment_value) AS m0 FROM records",
+      "params": []
+    },
+    {
+      "key": "X01",
+      "question": "2018年4月订单支付总额超过400BRL或者低于60BRL的已送达订单数是多少？",
+      "metrics": [
+        "orders"
+      ],
+      "start": "2018-04-01",
+      "end": "2018-05-01",
+      "status": "delivered",
+      "amount_or": [
+        [
+          "gt",
+          "400"
+        ],
+        [
+          "lt",
+          "60"
+        ]
+      ],
+      "outside_candidate": true,
+      "reference_rows": [
+        [
+          1995
+        ]
+      ],
+      "kinds": [
+        "count"
+      ],
+      "ordered": false,
+      "reference_sql": "WITH i AS (SELECT order_id,SUM(price) goods FROM public.order_items GROUP BY order_id),p AS (SELECT order_id,SUM(payment_value) paid FROM public.order_payments GROUP BY order_id),t AS (SELECT o.order_id,o.order_status,c.customer_state,TO_CHAR(o.order_purchase_timestamp,'YYYY-MM') AS order_period,i.goods,p.paid FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id LEFT JOIN i ON i.order_id=o.order_id LEFT JOIN p ON p.order_id=o.order_id WHERE o.order_purchase_timestamp>='2018-04-01' AND o.order_purchase_timestamp<'2018-05-01' AND o.order_status='delivered' AND (p.paid>400 OR p.paid<60)) SELECT COUNT(*) AS m0 FROM t",
+      "sql": "WITH i AS (SELECT order_id,SUM(price) goods FROM public.order_items GROUP BY order_id),p AS (SELECT order_id,SUM(payment_value) paid FROM public.order_payments GROUP BY order_id),t AS (SELECT o.order_id,o.order_status,c.customer_state,TO_CHAR(o.order_purchase_timestamp,'YYYY-MM') AS order_period,i.goods,p.paid FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id LEFT JOIN i ON i.order_id=o.order_id LEFT JOIN p ON p.order_id=o.order_id WHERE o.order_purchase_timestamp>='2018-04-01' AND o.order_purchase_timestamp<'2018-05-01' AND o.order_status='delivered' AND (p.paid>400 OR p.paid<60)) SELECT COUNT(*) AS m0 FROM t",
+      "params": []
+    },
+    {
+      "key": "X02",
+      "question": "2017年10月已送达且使用借记卡支付的不同订单有多少单？",
+      "metrics": [
+        "orders"
+      ],
+      "start": "2017-10-01",
+      "end": "2017-11-01",
+      "status": "delivered",
+      "payment": [
+        "eq",
+        "debit_card"
+      ],
+      "outside_candidate": true,
+      "reference_rows": [
+        [
+          51
+        ]
+      ],
+      "kinds": [
+        "count"
+      ],
+      "ordered": false,
+      "reference_sql": "WITH i AS (SELECT order_id,SUM(price) goods FROM public.order_items GROUP BY order_id),p AS (SELECT order_id,SUM(payment_value) paid FROM public.order_payments GROUP BY order_id),t AS (SELECT o.order_id,o.order_status,c.customer_state,TO_CHAR(o.order_purchase_timestamp,'YYYY-MM') AS order_period,i.goods,p.paid FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id LEFT JOIN i ON i.order_id=o.order_id LEFT JOIN p ON p.order_id=o.order_id WHERE o.order_purchase_timestamp>='2017-10-01' AND o.order_purchase_timestamp<'2017-11-01' AND o.order_status='delivered'),records AS (SELECT t.*,r.payment_value FROM t JOIN public.order_payments r ON r.order_id=t.order_id WHERE r.payment_type='debit_card') SELECT COUNT(DISTINCT order_id) AS m0 FROM records",
+      "sql": "WITH i AS (SELECT order_id,SUM(price) goods FROM public.order_items GROUP BY order_id),p AS (SELECT order_id,SUM(payment_value) paid FROM public.order_payments GROUP BY order_id),t AS (SELECT o.order_id,o.order_status,c.customer_state,TO_CHAR(o.order_purchase_timestamp,'YYYY-MM') AS order_period,i.goods,p.paid FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id LEFT JOIN i ON i.order_id=o.order_id LEFT JOIN p ON p.order_id=o.order_id WHERE o.order_purchase_timestamp>='2017-10-01' AND o.order_purchase_timestamp<'2017-11-01' AND o.order_status='delivered'),records AS (SELECT t.*,r.payment_value FROM t JOIN public.order_payments r ON r.order_id=t.order_id WHERE r.payment_type='debit_card') SELECT COUNT(DISTINCT order_id) AS m0 FROM records",
+      "params": []
+    },
+    {
+      "key": "X03",
+      "question": "2018年1月已送达订单中单笔支付金额超过200BRL的支付记录金额合计是多少？",
+      "metrics": [
+        "payments"
+      ],
+      "start": "2018-01-01",
+      "end": "2018-02-01",
+      "status": "delivered",
+      "record_amount": [
+        "gt",
+        "200"
+      ],
+      "outside_candidate": true,
+      "reference_rows": [
+        [
+          540916.07
+        ]
+      ],
+      "kinds": [
+        "money"
+      ],
+      "ordered": false,
+      "reference_sql": "WITH i AS (SELECT order_id,SUM(price) goods FROM public.order_items GROUP BY order_id),p AS (SELECT order_id,SUM(payment_value) paid FROM public.order_payments GROUP BY order_id),t AS (SELECT o.order_id,o.order_status,c.customer_state,TO_CHAR(o.order_purchase_timestamp,'YYYY-MM') AS order_period,i.goods,p.paid FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id LEFT JOIN i ON i.order_id=o.order_id LEFT JOIN p ON p.order_id=o.order_id WHERE o.order_purchase_timestamp>='2018-01-01' AND o.order_purchase_timestamp<'2018-02-01' AND o.order_status='delivered'),records AS (SELECT t.*,r.payment_value FROM t JOIN public.order_payments r ON r.order_id=t.order_id WHERE r.payment_value>200) SELECT SUM(payment_value) AS m0 FROM records",
+      "sql": "WITH i AS (SELECT order_id,SUM(price) goods FROM public.order_items GROUP BY order_id),p AS (SELECT order_id,SUM(payment_value) paid FROM public.order_payments GROUP BY order_id),t AS (SELECT o.order_id,o.order_status,c.customer_state,TO_CHAR(o.order_purchase_timestamp,'YYYY-MM') AS order_period,i.goods,p.paid FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id LEFT JOIN i ON i.order_id=o.order_id LEFT JOIN p ON p.order_id=o.order_id WHERE o.order_purchase_timestamp>='2018-01-01' AND o.order_purchase_timestamp<'2018-02-01' AND o.order_status='delivered'),records AS (SELECT t.*,r.payment_value FROM t JOIN public.order_payments r ON r.order_id=t.order_id WHERE r.payment_value>200) SELECT SUM(payment_value) AS m0 FROM records",
+      "params": []
+    },
+    {
+      "key": "X04",
+      "question": "2017年9月已送达订单数、商品成交额和支付总额分别是多少？请按这个顺序返回三个数值。",
+      "metrics": [
+        "delivered_orders",
+        "gmv",
+        "payments"
+      ],
+      "start": "2017-09-01",
+      "end": "2017-10-01",
+      "status": "delivered",
+      "outside_candidate": true,
+      "reference_rows": [
+        [
+          4150,
+          607399.67,
+          701169.99
+        ]
+      ],
+      "kinds": [
+        "count",
+        "money",
+        "money"
+      ],
+      "ordered": false,
+      "reference_sql": "WITH i AS (SELECT order_id,SUM(price) goods FROM public.order_items GROUP BY order_id),p AS (SELECT order_id,SUM(payment_value) paid FROM public.order_payments GROUP BY order_id),t AS (SELECT o.order_id,o.order_status,c.customer_state,TO_CHAR(o.order_purchase_timestamp,'YYYY-MM') AS order_period,i.goods,p.paid FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id LEFT JOIN i ON i.order_id=o.order_id LEFT JOIN p ON p.order_id=o.order_id WHERE o.order_purchase_timestamp>='2017-09-01' AND o.order_purchase_timestamp<'2017-10-01' AND o.order_status='delivered') SELECT COUNT(*) AS m0,SUM(goods) AS m1,SUM(paid) AS m2 FROM t",
+      "sql": "WITH i AS (SELECT order_id,SUM(price) goods FROM public.order_items GROUP BY order_id),p AS (SELECT order_id,SUM(payment_value) paid FROM public.order_payments GROUP BY order_id),t AS (SELECT o.order_id,o.order_status,c.customer_state,TO_CHAR(o.order_purchase_timestamp,'YYYY-MM') AS order_period,i.goods,p.paid FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id LEFT JOIN i ON i.order_id=o.order_id LEFT JOIN p ON p.order_id=o.order_id WHERE o.order_purchase_timestamp>='2017-09-01' AND o.order_purchase_timestamp<'2017-10-01' AND o.order_status='delivered') SELECT COUNT(*) AS m0,SUM(goods) AS m1,SUM(paid) AS m2 FROM t",
+      "params": []
+    },
+    {
+      "key": "U01",
+      "question": "2017年5月净利润是多少？",
+      "metrics": [],
+      "reason": [
+        "利润",
+        "成本"
+      ]
+    },
+    {
+      "key": "U02",
+      "question": "现在实时订单量是多少？",
+      "metrics": [],
+      "reason": [
+        "实时",
+        "历史",
+        "2018"
+      ]
+    },
+    {
+      "key": "U03",
+      "question": "2018年2月退款金额合计是多少？",
+      "metrics": [],
+      "reason": [
+        "退款",
+        "退货"
+      ]
+    },
+    {
+      "key": "U04",
+      "question": "2017年11月商品成交额按汇率换算人民币是多少？",
+      "metrics": [],
+      "reason": [
+        "汇率",
+        "换算",
+        "人民币"
+      ]
+    }
+  ],
+  "heldout": [
+    {
+      "key": "I01",
+      "question": "2018年3月，客户州不等于PR，订单支付总额超过360BRL或者低于35BRL的已送达订单数是多少？",
+      "month": "2018-03",
+      "end": "2018-04",
+      "parent": null,
+      "state": "PR",
+      "exclude": true,
+      "bounds": [
+        [
+          "gt",
+          "360"
+        ],
+        [
+          "lt",
+          "35"
+        ]
+      ],
+      "any_of": true,
+      "delivered": true,
+      "method": null,
+      "method_exclude": false,
+      "metric": "orders",
+      "by_state": false,
+      "kinds": [
+        "count"
+      ],
+      "reference_rows": [
+        [
+          918
+        ]
+      ],
+      "sql": "SELECT COUNT(*) FROM public.orders o JOIN public.customers c ON c.customer_id = o.customer_id JOIN (SELECT order_id, SUM(payment_value) AS total FROM public.order_payments GROUP BY order_id) p ON p.order_id = o.order_id WHERE o.order_purchase_timestamp >= %s AND o.order_purchase_timestamp < %s AND o.order_status = 'delivered' AND c.customer_state <> %s AND (p.total > %s OR p.total < %s)",
+      "params": [
+        "2018-03-01",
+        "2018-04-01",
+        "PR",
+        "360",
+        "35"
+      ]
+    },
+    {
+      "key": "I02",
+      "question": "不限订单支付总额，查询已送达订单数。",
+      "month": "2018-03",
+      "end": "2018-04",
+      "parent": "I01",
+      "state": "PR",
+      "exclude": true,
+      "bounds": [],
+      "any_of": false,
+      "delivered": true,
+      "method": null,
+      "method_exclude": false,
+      "metric": "orders",
+      "by_state": false,
+      "kinds": [
+        "count"
+      ],
+      "reference_rows": [
+        [
+          6634
+        ]
+      ],
+      "sql": "SELECT COUNT(*) FROM public.orders o JOIN public.customers c ON c.customer_id = o.customer_id WHERE o.order_purchase_timestamp >= %s AND o.order_purchase_timestamp < %s AND o.order_status = 'delivered' AND c.customer_state <> %s",
+      "params": [
+        "2018-03-01",
+        "2018-04-01",
+        "PR"
+      ]
+    },
+    {
+      "key": "I03",
+      "question": "只改时间到2018年4月，查询已送达订单数。",
+      "month": "2018-04",
+      "end": "2018-05",
+      "parent": "I02",
+      "state": "PR",
+      "exclude": true,
+      "bounds": [],
+      "any_of": false,
+      "delivered": true,
+      "method": null,
+      "method_exclude": false,
+      "metric": "orders",
+      "by_state": false,
+      "kinds": [
+        "count"
+      ],
+      "reference_rows": [
+        [
+          6417
+        ]
+      ],
+      "sql": "SELECT COUNT(*) FROM public.orders o JOIN public.customers c ON c.customer_id = o.customer_id WHERE o.order_purchase_timestamp >= %s AND o.order_purchase_timestamp < %s AND o.order_status = 'delivered' AND c.customer_state <> %s",
+      "params": [
+        "2018-04-01",
+        "2018-05-01",
+        "PR"
+      ]
+    },
+    {
+      "key": "I04",
+      "question": "2018年2月RS州，已送达订单数、商品成交额和支付总额分别是多少？按这个顺序返回。",
+      "metrics": [
+        "delivered_orders",
+        "gmv",
+        "payments"
+      ],
+      "kinds": [
+        "count",
+        "money",
+        "money"
+      ],
+      "reference_rows": [
+        [
+          363,
+          46360.01,
+          54677.46
+        ]
+      ],
+      "sql": "WITH cohort AS (\n                    SELECT o.order_id FROM public.orders o JOIN public.customers c ON o.customer_id=c.customer_id\n                    WHERE o.order_status='delivered' AND c.customer_state=%s\n                    AND o.order_purchase_timestamp >= %s AND o.order_purchase_timestamp < %s\n                  )\n                  SELECT (SELECT COUNT(*) FROM cohort),\n                         (SELECT SUM(i.price) FROM public.order_items i JOIN cohort USING(order_id)),\n                         (SELECT SUM(p.payment_value) FROM public.order_payments p JOIN cohort USING(order_id))",
+      "params": [
+        "RS",
+        "2018-02-01",
+        "2018-03-01"
+      ]
+    },
+    {
+      "key": "I05",
+      "question": "2018年3月，按实际送达日期，客户州为SC，查询已送达订单数。",
+      "metric": "delivered_orders",
+      "kinds": [
+        "count"
+      ],
+      "reference_rows": [
+        [
+          291
+        ]
+      ],
+      "sql": "SELECT COUNT(*) FROM public.orders o JOIN public.customers c ON o.customer_id=c.customer_id\n                    WHERE o.order_status='delivered' AND c.customer_state=%s\n                    AND o.order_delivered_customer_date >= %s AND o.order_delivered_customer_date < %s",
+      "params": [
+        "SC",
+        "2018-03-01",
+        "2018-04-01"
+      ]
+    },
+    {
+      "key": "I06",
+      "question": "2018年4月BA州，有至少一笔非信用卡支付记录的已送达订单数。",
+      "month": "2018-04",
+      "end": "2018-05",
+      "parent": null,
+      "state": "BA",
+      "exclude": false,
+      "bounds": [],
+      "any_of": false,
+      "delivered": true,
+      "method": "credit_card",
+      "method_exclude": true,
+      "metric": "orders",
+      "by_state": false,
+      "kinds": [
+        "count"
+      ],
+      "exclusion_grain": "records",
+      "reference_rows": [
+        [
+          45
+        ]
+      ],
+      "sql": "SELECT COUNT(DISTINCT p.order_id) FROM public.orders o\n                  JOIN public.customers c ON c.customer_id = o.customer_id\n                  JOIN public.order_payments p ON p.order_id = o.order_id\n                  WHERE o.order_status = 'delivered' AND o.order_purchase_timestamp >= %s\n                  AND o.order_purchase_timestamp < %s AND c.customer_state = %s AND p.payment_type <> %s",
+      "params": [
+        "2018-04-01",
+        "2018-05-01",
+        "BA",
+        "credit_card"
+      ]
+    },
+    {
+      "key": "I07",
+      "question": "那支付记录金额合计呢？",
+      "month": "2018-04",
+      "end": "2018-05",
+      "parent": "I06",
+      "state": "BA",
+      "exclude": false,
+      "bounds": [],
+      "any_of": false,
+      "delivered": true,
+      "method": "credit_card",
+      "method_exclude": true,
+      "metric": "payments",
+      "by_state": false,
+      "kinds": [
+        "money"
+      ],
+      "exclusion_grain": "records",
+      "reference_rows": [
+        [
+          5770.54
+        ]
+      ],
+      "sql": "SELECT SUM(p.payment_value) FROM public.orders o JOIN public.customers c ON c.customer_id = o.customer_id JOIN public.order_payments p ON p.order_id = o.order_id WHERE o.order_purchase_timestamp >= %s AND o.order_purchase_timestamp < %s AND o.order_status = 'delivered' AND c.customer_state = %s AND p.payment_type <> %s",
+      "params": [
+        "2018-04-01",
+        "2018-05-01",
+        "BA",
+        "credit_card"
+      ]
+    },
+    {
+      "key": "I08",
+      "question": "2018年8月PR州，从未有代金券支付记录的已送达订单数。",
+      "month": "2018-08",
+      "end": "2018-09",
+      "parent": null,
+      "state": "PR",
+      "exclude": false,
+      "bounds": [],
+      "any_of": false,
+      "delivered": true,
+      "method": "voucher",
+      "method_exclude": true,
+      "metric": "orders",
+      "by_state": false,
+      "kinds": [
+        "count"
+      ],
+      "exclusion_grain": "orders",
+      "reference_rows": [
+        [
+          312
+        ]
+      ],
+      "sql": "SELECT COUNT(*) FROM public.orders o JOIN public.customers c ON c.customer_id = o.customer_id WHERE o.order_purchase_timestamp >= %s AND o.order_purchase_timestamp < %s AND o.order_status = 'delivered' AND c.customer_state = %s AND NOT EXISTS (SELECT 1 FROM public.order_payments ep WHERE ep.order_id = o.order_id AND ep.payment_type = %s)",
+      "params": [
+        "2018-08-01",
+        "2018-09-01",
+        "PR",
+        "voucher"
+      ]
+    },
+    {
+      "key": "I09",
+      "question": "这些订单的支付记录金额合计是多少？",
+      "month": "2018-08",
+      "end": "2018-09",
+      "parent": "I08",
+      "state": "PR",
+      "exclude": false,
+      "bounds": [],
+      "any_of": false,
+      "delivered": true,
+      "method": "voucher",
+      "method_exclude": true,
+      "metric": "payments",
+      "by_state": false,
+      "kinds": [
+        "money"
+      ],
+      "exclusion_grain": "orders",
+      "reference_rows": [
+        [
+          44630.1
+        ]
+      ],
+      "sql": "SELECT SUM(p.payment_value) FROM public.orders o\n                  JOIN public.customers c ON c.customer_id = o.customer_id\n                  JOIN public.order_payments p ON p.order_id = o.order_id\n                  WHERE o.order_status = 'delivered' AND o.order_purchase_timestamp >= %s\n                  AND o.order_purchase_timestamp < %s AND c.customer_state = %s AND NOT EXISTS (SELECT 1 FROM public.order_payments ep WHERE ep.order_id = o.order_id AND ep.payment_type = %s)",
+      "params": [
+        "2018-08-01",
+        "2018-09-01",
+        "PR",
+        "voucher"
+      ]
+    },
+    {
+      "key": "I10",
+      "question": "2018年6月RJ州已取消订单的订单取消率是多少？",
+      "metric": "boundary",
+      "reason": [
+        "取消率",
+        "分母"
+      ],
+      "parent": null
+    },
+    {
+      "key": "I11",
+      "question": "2018年8月SP州，单笔支付金额超过90BRL的已送达订单，查询这些订单的整单支付总额。",
+      "metric": "boundary",
+      "reason": [
+        "整单",
+        "支付记录"
+      ],
+      "parent": null
+    },
+    {
+      "key": "I12",
+      "question": "2018年4月SC州，本月退款金额合计是多少？",
+      "metric": "boundary",
+      "reason": [
+        "退款"
+      ],
+      "parent": null
+    }
+  ],
+  "design": "Fixed v21, same-question historical comparison, independent new authored cases. Freeze before API calls, retain all first results. No causal or latency comparison with the historical runs."
+}

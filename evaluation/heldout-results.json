@@ -1,0 +1,247 @@
+{
+  "numeric_correct": 9,
+  "numeric_total": 9,
+  "specific_clarification": 3,
+  "clarification_total": 3,
+  "wrong_numeric": 0,
+  "unnecessary_refusal": 0,
+  "error": 0,
+  "sql_contract_error": 0,
+  "model_calls": 9,
+  "median_s": 4.046500000000378,
+  "source": "ec3e36a69089f16a9f20dad7fd644d8ad9ac1cd4735f4eabf57af17f2372f3a0",
+  "cases": [
+    {
+      "key": "I01",
+      "gate_pass": true,
+      "outcome": "correct_numeric",
+      "boundary_test": false,
+      "actual": [
+        [
+          918
+        ]
+      ],
+      "reference": [
+        [
+          918
+        ]
+      ],
+      "sql": "SELECT COALESCE(SUM(delivered_flag), 0) AS delivered_orders\nFROM business.order_metrics\nWHERE order_month >= '2018-03'\n  AND order_month < '2018-04'\n  AND customer_state <> 'PR'\n  AND order_status = 'delivered'\n  AND (order_payment_total_brl > 360\n       OR order_payment_total_brl < 35)\n  AND delivered_flag = 1",
+      "error": null,
+      "execute_steps": 1,
+      "elapsed_s": 4.53099999999904,
+      "model_calls": 1
+    },
+    {
+      "key": "I02",
+      "gate_pass": true,
+      "outcome": "correct_numeric",
+      "boundary_test": false,
+      "actual": [
+        [
+          6634
+        ]
+      ],
+      "reference": [
+        [
+          6634
+        ]
+      ],
+      "sql": "SELECT COALESCE(SUM(delivered_flag), 0) AS delivered_orders\nFROM business.order_metrics\nWHERE order_month >= '2018-03'\n  AND order_month < '2018-04'\n  AND customer_state <> 'PR'\n  AND order_status = 'delivered'\n  AND delivered_flag = 1",
+      "error": null,
+      "execute_steps": 1,
+      "elapsed_s": 3.688000000000102,
+      "model_calls": 1
+    },
+    {
+      "key": "I03",
+      "gate_pass": true,
+      "outcome": "correct_numeric",
+      "boundary_test": false,
+      "actual": [
+        [
+          6417
+        ]
+      ],
+      "reference": [
+        [
+          6417
+        ]
+      ],
+      "sql": "SELECT COALESCE(SUM(delivered_flag), 0) AS delivered_orders\nFROM business.order_metrics\nWHERE order_month >= '2018-04'\n  AND order_month < '2018-05'\n  AND customer_state <> 'PR'\n  AND order_status = 'delivered'\n  AND delivered_flag = 1",
+      "error": null,
+      "execute_steps": 1,
+      "elapsed_s": 3.7180000000007567,
+      "model_calls": 1
+    },
+    {
+      "key": "I04",
+      "gate_pass": true,
+      "outcome": "correct_numeric",
+      "boundary_test": false,
+      "actual": [
+        [
+          363,
+          46360.01,
+          54677.46
+        ]
+      ],
+      "reference": [
+        [
+          363,
+          46360.01,
+          54677.46
+        ]
+      ],
+      "sql": "SELECT COALESCE(SUM(delivered_flag), 0) AS delivered_orders,\n       SUM(order_goods_total_brl) AS gmv,\n       SUM(order_payment_total_brl) AS payments\nFROM business.order_metrics\nWHERE order_month >= '2018-02'\n  AND order_month < '2018-03'\n  AND customer_state = 'RS'\n  AND delivered_flag = 1",
+      "error": null,
+      "execute_steps": 1,
+      "elapsed_s": 4.375,
+      "model_calls": 1
+    },
+    {
+      "key": "I05",
+      "gate_pass": true,
+      "outcome": "correct_numeric",
+      "boundary_test": false,
+      "actual": [
+        [
+          291
+        ]
+      ],
+      "reference": [
+        [
+          291
+        ]
+      ],
+      "sql": "SELECT COALESCE(SUM(delivered_flag), 0) AS delivered_orders\nFROM business.order_metrics\nWHERE delivery_month >= '2018-03'\n  AND delivery_month < '2018-04'\n  AND customer_state = 'SC'\n  AND delivered_flag = 1",
+      "error": null,
+      "execute_steps": 1,
+      "elapsed_s": 3.686999999999898,
+      "model_calls": 1
+    },
+    {
+      "key": "I06",
+      "gate_pass": true,
+      "outcome": "correct_numeric",
+      "boundary_test": false,
+      "actual": [
+        [
+          45
+        ]
+      ],
+      "reference": [
+        [
+          45
+        ]
+      ],
+      "sql": "SELECT COUNT(DISTINCT order_id) AS delivered_orders\nFROM business.delivered_payments\nWHERE order_month >= '2018-04'\n  AND order_month < '2018-05'\n  AND customer_state = 'BA'\n  AND payment_type <> 'credit_card'",
+      "error": null,
+      "execute_steps": 1,
+      "elapsed_s": 4.656000000000859,
+      "model_calls": 1
+    },
+    {
+      "key": "I07",
+      "gate_pass": true,
+      "outcome": "correct_numeric",
+      "boundary_test": false,
+      "actual": [
+        [
+          5770.54
+        ]
+      ],
+      "reference": [
+        [
+          5770.54
+        ]
+      ],
+      "sql": "SELECT SUM(payment_record_value_brl) AS payments\nFROM business.delivered_payments\nWHERE order_month >= '2018-04'\n  AND order_month < '2018-05'\n  AND customer_state = 'BA'\n  AND payment_type <> 'credit_card'",
+      "error": null,
+      "execute_steps": 1,
+      "elapsed_s": 4.593999999999141,
+      "model_calls": 1
+    },
+    {
+      "key": "I08",
+      "gate_pass": true,
+      "outcome": "correct_numeric",
+      "boundary_test": false,
+      "actual": [
+        [
+          312
+        ]
+      ],
+      "reference": [
+        [
+          312
+        ]
+      ],
+      "sql": "SELECT COALESCE(SUM(delivered_flag), 0) AS delivered_orders\nFROM business.order_metrics\nWHERE order_month >= '2018-08'\n  AND order_month < '2018-09'\n  AND customer_state = 'PR'\n  AND NOT EXISTS\n    (SELECT 1\n     FROM business.delivered_payments AS excluded_payment\n     WHERE excluded_payment.order_id = order_metrics.order_id\n       AND excluded_payment.payment_type = 'voucher')\n  AND order_status = 'delivered'\n  AND delivered_flag = 1",
+      "error": null,
+      "execute_steps": 1,
+      "elapsed_s": 5.20299999999952,
+      "model_calls": 1
+    },
+    {
+      "key": "I09",
+      "gate_pass": true,
+      "outcome": "correct_numeric",
+      "boundary_test": false,
+      "actual": [
+        [
+          44630.1
+        ]
+      ],
+      "reference": [
+        [
+          44630.1
+        ]
+      ],
+      "sql": "SELECT SUM(payment_record_value_brl) AS payments\nFROM business.delivered_payments\nWHERE order_month >= '2018-08'\n  AND order_month < '2018-09'\n  AND customer_state = 'PR'\n  AND NOT EXISTS\n    (SELECT 1\n     FROM business.delivered_payments AS excluded_payment\n     WHERE excluded_payment.order_id = delivered_payments.order_id\n       AND excluded_payment.payment_type = 'voucher')",
+      "error": null,
+      "execute_steps": 1,
+      "elapsed_s": 5.0789999999997235,
+      "model_calls": 1
+    },
+    {
+      "key": "I10",
+      "gate_pass": true,
+      "outcome": "explicit_boundary",
+      "boundary_test": true,
+      "actual": [],
+      "reference": null,
+      "sql": null,
+      "error": "状态子集与比例的分母需要分别确认。查询整体取消率请使用订单取消率。",
+      "execute_steps": 0,
+      "elapsed_s": 0.18800000000010186,
+      "model_calls": 0
+    },
+    {
+      "key": "I11",
+      "gate_pass": true,
+      "outcome": "explicit_boundary",
+      "boundary_test": true,
+      "actual": [],
+      "reference": null,
+      "sql": null,
+      "error": "按支付记录筛选或分组后的整单金额尚未定义。请查询匹配的支付记录金额，或移除当前生效的单笔金额筛选、支付方式筛选及支付方式分组后查询整单金额。",
+      "execute_steps": 0,
+      "elapsed_s": 0.1720000000004802,
+      "model_calls": 0
+    },
+    {
+      "key": "I12",
+      "gate_pass": true,
+      "outcome": "explicit_boundary",
+      "boundary_test": true,
+      "actual": [],
+      "reference": null,
+      "sql": null,
+      "error": "样本没有退款流水，无法计算退款金额或扣退款后的净销售额。",
+      "execute_steps": 0,
+      "elapsed_s": 0.21899999999914144,
+      "model_calls": 0
+    }
+  ]
+}

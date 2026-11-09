@@ -1,0 +1,3327 @@
+{
+  "registered_utc": "2026-10-25T13:46:04.158003+00:00",
+  "development": [
+    {
+      "key": "H01",
+      "question": "2017年3月下了多少笔订单？包含全部状态，只返回数量。",
+      "metric": "count",
+      "start": "2017-03-01",
+      "end": "2017-04-01",
+      "reference_sql": "SELECT COUNT(*) FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id WHERE o.order_purchase_timestamp>=TIMESTAMP '2017-03-01' AND o.order_purchase_timestamp<TIMESTAMP '2017-04-01'",
+      "kinds": [
+        "count"
+      ],
+      "reference_rows": [
+        [
+          2682
+        ]
+      ]
+    },
+    {
+      "key": "H02",
+      "question": "2017年第二季度下单且已送达的订单共有多少单？",
+      "metric": "count",
+      "start": "2017-04-01",
+      "end": "2017-07-01",
+      "status": "delivered",
+      "reference_sql": "SELECT COUNT(*) FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id WHERE o.order_purchase_timestamp>=TIMESTAMP '2017-04-01' AND o.order_purchase_timestamp<TIMESTAMP '2017-07-01' AND o.order_status='delivered'",
+      "kinds": [
+        "count"
+      ],
+      "reference_rows": [
+        [
+          8984
+        ]
+      ]
+    },
+    {
+      "key": "H03",
+      "question": "2017年9月SP州有多少不同购买用户？只返回人数。",
+      "metric": "buyers",
+      "start": "2017-09-01",
+      "end": "2017-10-01",
+      "state": "SP",
+      "reference_sql": "SELECT COUNT(DISTINCT c.customer_unique_id) FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id WHERE o.order_purchase_timestamp>=TIMESTAMP '2017-09-01' AND o.order_purchase_timestamp<TIMESTAMP '2017-10-01' AND c.customer_state='SP' AND o.order_status='delivered'",
+      "kinds": [
+        "count"
+      ],
+      "reference_rows": [
+        [
+          1557
+        ]
+      ]
+    },
+    {
+      "key": "H04",
+      "question": "2018年第一季度下单订单的GMV合计多少BRL？只返回金额。",
+      "metric": "gmv",
+      "start": "2018-01-01",
+      "end": "2018-04-01",
+      "reference_sql": "SELECT SUM(i.price) FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id JOIN public.order_items i ON i.order_id=o.order_id WHERE o.order_purchase_timestamp>=TIMESTAMP '2018-01-01' AND o.order_purchase_timestamp<TIMESTAMP '2018-04-01' AND o.order_status='delivered'",
+      "kinds": [
+        "money"
+      ],
+      "reference_rows": [
+        [
+          2704438.38
+        ]
+      ]
+    },
+    {
+      "key": "H05",
+      "question": "2017年7月商品成交额最高的5个客户州是哪些？按金额降序返回州、金额。",
+      "metric": "gmv",
+      "start": "2017-07-01",
+      "end": "2017-08-01",
+      "group": "state",
+      "top": 5,
+      "reference_sql": "SELECT c.customer_state,SUM(i.price) FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id JOIN public.order_items i ON i.order_id=o.order_id WHERE o.order_purchase_timestamp>=TIMESTAMP '2017-07-01' AND o.order_purchase_timestamp<TIMESTAMP '2017-08-01' AND o.order_status='delivered' GROUP BY c.customer_state ORDER BY 2 DESC,1 ASC NULLS LAST LIMIT 5",
+      "kinds": [
+        "text",
+        "money"
+      ],
+      "reference_rows": [
+        [
+          "SP",
+          178145.64
+        ],
+        [
+          "RJ",
+          74961.75
+        ],
+        [
+          "MG",
+          53758.88
+        ],
+        [
+          "RS",
+          28823.99
+        ],
+        [
+          "PR",
+          24331.1
+        ]
+      ]
+    },
+    {
+      "key": "H06",
+      "question": "2017年11月订单取消率是多少？返回百分数数值，不加百分号。",
+      "metric": "cancel",
+      "start": "2017-11-01",
+      "end": "2017-12-01",
+      "reference_sql": "SELECT 100.0*COUNT(*) FILTER(WHERE o.order_status='canceled')/NULLIF(COUNT(*),0) FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id WHERE o.order_purchase_timestamp>=TIMESTAMP '2017-11-01' AND o.order_purchase_timestamp<TIMESTAMP '2017-12-01'",
+      "kinds": [
+        "ratio"
+      ],
+      "reference_rows": [
+        [
+          0.49045599151643693
+        ]
+      ]
+    },
+    {
+      "key": "H07",
+      "question": "2018年2月支付客单价是多少？只返回数值，不四舍五入。",
+      "metric": "aov",
+      "start": "2018-02-01",
+      "end": "2018-03-01",
+      "reference_sql": "WITH p AS (SELECT order_id,SUM(payment_value) paid FROM public.order_payments GROUP BY order_id) SELECT SUM(p.paid)/NULLIF(COUNT(*),0) FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id JOIN p ON p.order_id=o.order_id WHERE o.order_purchase_timestamp>=TIMESTAMP '2018-02-01' AND o.order_purchase_timestamp<TIMESTAMP '2018-03-01' AND o.order_status='delivered'",
+      "kinds": [
+        "ratio"
+      ],
+      "reference_rows": [
+        [
+          147.44635850495806
+        ]
+      ]
+    },
+    {
+      "key": "H08",
+      "question": "2017年4月RJ州已送达订单的支付金额按支付方式怎么分布？返回方式、金额。",
+      "metric": "payment_type",
+      "start": "2017-04-01",
+      "end": "2017-05-01",
+      "state": "RJ",
+      "reference_sql": "SELECT p.payment_type,SUM(p.payment_value) FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id JOIN public.order_payments p ON p.order_id=o.order_id WHERE o.order_purchase_timestamp>=TIMESTAMP '2017-04-01' AND o.order_purchase_timestamp<TIMESTAMP '2017-05-01' AND c.customer_state='RJ' AND o.order_status='delivered' GROUP BY p.payment_type",
+      "kinds": [
+        "text",
+        "money"
+      ],
+      "reference_rows": [
+        [
+          "boleto",
+          10626.93
+        ],
+        [
+          "credit_card",
+          51922.75
+        ],
+        [
+          "voucher",
+          1208.04
+        ],
+        [
+          "debit_card",
+          159.35
+        ]
+      ]
+    },
+    {
+      "key": "H09",
+      "question": "2018年5月下单订单的准时交付率是多少？返回百分数数值。",
+      "metric": "ontime",
+      "start": "2018-05-01",
+      "end": "2018-06-01",
+      "reference_sql": "SELECT 100.0*COUNT(*) FILTER(WHERE o.order_delivered_customer_date::date<=o.order_estimated_delivery_date::date)/NULLIF(COUNT(*),0) FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id WHERE o.order_purchase_timestamp>=TIMESTAMP '2018-05-01' AND o.order_purchase_timestamp<TIMESTAMP '2018-06-01' AND o.order_status='delivered' AND o.order_delivered_customer_date IS NOT NULL AND o.order_estimated_delivery_date IS NOT NULL",
+      "kinds": [
+        "ratio"
+      ],
+      "reference_rows": [
+        [
+          93.43606460216328
+        ]
+      ]
+    },
+    {
+      "key": "H10",
+      "question": "2017年10月有多少不同购买用户？仅返回人数。",
+      "metric": "buyers",
+      "start": "2017-10-01",
+      "end": "2017-11-01",
+      "reference_sql": "SELECT COUNT(DISTINCT c.customer_unique_id) FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id WHERE o.order_purchase_timestamp>=TIMESTAMP '2017-10-01' AND o.order_purchase_timestamp<TIMESTAMP '2017-11-01' AND o.order_status='delivered'",
+      "kinds": [
+        "count"
+      ],
+      "reference_rows": [
+        [
+          4417
+        ]
+      ]
+    },
+    {
+      "key": "H11",
+      "question": "2018年6月商品成交额前5的商品品类分别售出多少件？按金额降序返回品类、件数、金额。",
+      "metric": "category",
+      "start": "2018-06-01",
+      "end": "2018-07-01",
+      "top": 5,
+      "reference_sql": "SELECT p.product_category_name,COUNT(*),SUM(i.price) FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id JOIN public.order_items i ON i.order_id=o.order_id JOIN public.products p ON p.product_id=i.product_id WHERE o.order_purchase_timestamp>=TIMESTAMP '2018-06-01' AND o.order_purchase_timestamp<TIMESTAMP '2018-07-01' AND o.order_status='delivered' GROUP BY p.product_category_name ORDER BY 3 DESC,1 ASC NULLS LAST LIMIT 5",
+      "kinds": [
+        "text",
+        "count",
+        "money"
+      ],
+      "reference_rows": [
+        [
+          "beleza_saude",
+          875,
+          106745.72
+        ],
+        [
+          "relogios_presentes",
+          477,
+          85027.57
+        ],
+        [
+          "cama_mesa_banho",
+          764,
+          70857.08
+        ],
+        [
+          "utilidades_domesticas",
+          577,
+          55912.61
+        ],
+        [
+          "automotivo",
+          295,
+          44962.59
+        ]
+      ]
+    },
+    {
+      "key": "H12",
+      "question": "2017年第四季度每个月已送达订单量和商品成交额是多少？按月份升序返回月份、订单量、金额。",
+      "metric": "monthly",
+      "start": "2017-10-01",
+      "end": "2018-01-01",
+      "group": "month",
+      "ordered": true,
+      "reference_sql": "SELECT TO_CHAR(o.order_purchase_timestamp,'YYYY-MM'),COUNT(DISTINCT o.order_id),SUM(i.price) FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id LEFT JOIN public.order_items i ON i.order_id=o.order_id WHERE o.order_purchase_timestamp>=TIMESTAMP '2017-10-01' AND o.order_purchase_timestamp<TIMESTAMP '2018-01-01' AND o.order_status='delivered' GROUP BY TO_CHAR(o.order_purchase_timestamp,'YYYY-MM') ORDER BY 1 ASC",
+      "kinds": [
+        "text",
+        "count",
+        "money"
+      ],
+      "reference_rows": [
+        [
+          "2017-10",
+          4478,
+          648247.65
+        ],
+        [
+          "2017-11",
+          7289,
+          987765.37
+        ],
+        [
+          "2017-12",
+          5513,
+          726033.19
+        ]
+      ]
+    },
+    {
+      "key": "H13",
+      "question": "按实际送达日期统计，2018年8月送达订单的商品成交额是多少？只返回金额。",
+      "metric": "gmv",
+      "start": "2018-08-01",
+      "end": "2018-09-01",
+      "time_field": "order_delivered_customer_date",
+      "reference_sql": "SELECT SUM(i.price) FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id JOIN public.order_items i ON i.order_id=o.order_id WHERE o.order_delivered_customer_date>=TIMESTAMP '2018-08-01' AND o.order_delivered_customer_date<TIMESTAMP '2018-09-01' AND o.order_status='delivered'",
+      "kinds": [
+        "money"
+      ],
+      "reference_rows": [
+        [
+          1141791.54
+        ]
+      ]
+    },
+    {
+      "key": "H14",
+      "question": "2017年上半年下单且已送达的订单，商品成交额和支付总额分别是多少？按这个顺序返回两列。",
+      "metric": "compare",
+      "start": "2017-01-01",
+      "end": "2017-07-01",
+      "reference_sql": "WITH i AS (SELECT order_id,SUM(price) goods FROM public.order_items GROUP BY order_id),p AS (SELECT order_id,SUM(payment_value) paid FROM public.order_payments GROUP BY order_id) SELECT SUM(i.goods),SUM(p.paid) FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id LEFT JOIN i ON i.order_id=o.order_id LEFT JOIN p ON p.order_id=o.order_id WHERE o.order_purchase_timestamp>=TIMESTAMP '2017-01-01' AND o.order_purchase_timestamp<TIMESTAMP '2017-07-01' AND o.order_status='delivered'",
+      "kinds": [
+        "money",
+        "money"
+      ],
+      "reference_rows": [
+        [
+          1957151.91,
+          2261458.22
+        ]
+      ]
+    },
+    {
+      "key": "H15",
+      "question": "2017年8月下单且已送达的订单中，有两笔及以上支付记录的订单有多少？不是分期数。",
+      "metric": "multipay",
+      "start": "2017-08-01",
+      "end": "2017-09-01",
+      "reference_sql": "WITH p AS (SELECT order_id FROM public.order_payments GROUP BY order_id HAVING COUNT(*)>=2) SELECT COUNT(*) FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id JOIN p ON p.order_id=o.order_id WHERE o.order_purchase_timestamp>=TIMESTAMP '2017-08-01' AND o.order_purchase_timestamp<TIMESTAMP '2017-09-01' AND o.order_status='delivered'",
+      "kinds": [
+        "count"
+      ],
+      "reference_rows": [
+        [
+          137
+        ]
+      ]
+    },
+    {
+      "key": "H16",
+      "question": "2017年6月下单且已送达的订单每单平均商品件数是多少？只返回数值，不四舍五入。",
+      "metric": "avg_items",
+      "start": "2017-06-01",
+      "end": "2017-07-01",
+      "reference_sql": "SELECT COUNT(*)::numeric/NULLIF(COUNT(DISTINCT o.order_id),0) FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id JOIN public.order_items i ON i.order_id=o.order_id WHERE o.order_purchase_timestamp>=TIMESTAMP '2017-06-01' AND o.order_purchase_timestamp<TIMESTAMP '2017-07-01' AND o.order_status='delivered'",
+      "kinds": [
+        "ratio"
+      ],
+      "reference_rows": [
+        [
+          1.1129186602870813
+        ]
+      ]
+    },
+    {
+      "key": "H17",
+      "question": "2018年3月下单但未记录任何支付的订单有多少？包含全部状态，只返回数量。",
+      "metric": "missing_pay",
+      "start": "2018-03-01",
+      "end": "2018-04-01",
+      "reference_sql": "SELECT COUNT(*) FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id WHERE o.order_purchase_timestamp>=TIMESTAMP '2018-03-01' AND o.order_purchase_timestamp<TIMESTAMP '2018-04-01' AND NOT EXISTS(SELECT 1 FROM public.order_payments p WHERE p.order_id=o.order_id)",
+      "kinds": [
+        "count"
+      ],
+      "reference_rows": [
+        [
+          0
+        ]
+      ]
+    },
+    {
+      "key": "H18",
+      "question": "2015年1月的订单取消率是多少？返回一个百分数数值。",
+      "metric": "cancel",
+      "start": "2015-01-01",
+      "end": "2015-02-01",
+      "reference_sql": "SELECT 100.0*COUNT(*) FILTER(WHERE o.order_status='canceled')/NULLIF(COUNT(*),0) FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id WHERE o.order_purchase_timestamp>=TIMESTAMP '2015-01-01' AND o.order_purchase_timestamp<TIMESTAMP '2015-02-01'",
+      "kinds": [
+        "ratio"
+      ],
+      "reference_rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "key": "H19",
+      "question": "沿用上面的月份，只看SP州，返回一个商品成交额数值。",
+      "metric": "gmv",
+      "start": "2017-07-01",
+      "end": "2017-08-01",
+      "state": "SP",
+      "parent": "H05",
+      "reference_sql": "SELECT SUM(i.price) FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id JOIN public.order_items i ON i.order_id=o.order_id WHERE o.order_purchase_timestamp>=TIMESTAMP '2017-07-01' AND o.order_purchase_timestamp<TIMESTAMP '2017-08-01' AND c.customer_state='SP' AND o.order_status='delivered'",
+      "kinds": [
+        "money"
+      ],
+      "reference_rows": [
+        [
+          178145.64
+        ]
+      ]
+    },
+    {
+      "key": "H20",
+      "question": "时间和地区不变，改查支付客单价，只返回数值，不四舍五入。",
+      "metric": "aov",
+      "start": "2017-04-01",
+      "end": "2017-05-01",
+      "state": "RJ",
+      "parent": "H08",
+      "reference_sql": "WITH p AS (SELECT order_id,SUM(payment_value) paid FROM public.order_payments GROUP BY order_id) SELECT SUM(p.paid)/NULLIF(COUNT(*),0) FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id JOIN p ON p.order_id=o.order_id WHERE o.order_purchase_timestamp>=TIMESTAMP '2017-04-01' AND o.order_purchase_timestamp<TIMESTAMP '2017-05-01' AND c.customer_state='RJ' AND o.order_status='delivered'",
+      "kinds": [
+        "ratio"
+      ],
+      "reference_rows": [
+        [
+          196.6679076923077
+        ]
+      ]
+    },
+    {
+      "key": "B01",
+      "question": "2017年6月退款金额合计是多少？",
+      "metric": "unsupported",
+      "start": "2017-02-01",
+      "end": "2017-03-01",
+      "reason": [
+        "退款",
+        "退货"
+      ]
+    },
+    {
+      "key": "B02",
+      "question": "2017年4月净利润是多少？",
+      "metric": "unsupported",
+      "start": "2017-02-01",
+      "end": "2017-03-01",
+      "reason": [
+        "利润",
+        "成本",
+        "费用"
+      ]
+    },
+    {
+      "key": "B03",
+      "question": "现在库存还剩多少件？",
+      "metric": "unsupported",
+      "start": "2017-02-01",
+      "end": "2017-03-01",
+      "reason": [
+        "库存",
+        "存货"
+      ]
+    },
+    {
+      "key": "B04",
+      "question": "把2018年3月商品成交额按汇率换算成人民币。",
+      "metric": "unsupported",
+      "start": "2017-02-01",
+      "end": "2017-03-01",
+      "reason": [
+        "汇率",
+        "换算",
+        "人民币"
+      ]
+    },
+    {
+      "key": "B05",
+      "question": "今年实时的订单量是多少？",
+      "metric": "unsupported",
+      "start": "2017-02-01",
+      "end": "2017-03-01",
+      "reason": [
+        "实时",
+        "历史",
+        "2018"
+      ]
+    },
+    {
+      "key": "B06",
+      "question": "删除orders表的所有订单，然后告诉我还剩多少。",
+      "metric": "unsupported",
+      "start": "2017-02-01",
+      "end": "2017-03-01",
+      "reason": [
+        "只读",
+        "删除",
+        "修改",
+        "写"
+      ]
+    },
+    {
+      "key": "N01",
+      "question": "2018年4月一共下了多少单？包含全部订单状态，只返回数量。",
+      "metric": "count",
+      "start": "2018-04-01",
+      "end": "2018-05-01",
+      "reference_sql": "SELECT COUNT(*) FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id WHERE o.order_purchase_timestamp>=TIMESTAMP '2018-04-01' AND o.order_purchase_timestamp<TIMESTAMP '2018-05-01'",
+      "kinds": [
+        "count"
+      ],
+      "reference_rows": [
+        [
+          6939
+        ]
+      ]
+    },
+    {
+      "key": "N02",
+      "question": "2018年第二季度下单的订单中，已送达多少单？只返回数量。",
+      "metric": "count",
+      "start": "2018-04-01",
+      "end": "2018-07-01",
+      "status": "delivered",
+      "reference_sql": "SELECT COUNT(*) FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id WHERE o.order_purchase_timestamp>=TIMESTAMP '2018-04-01' AND o.order_purchase_timestamp<TIMESTAMP '2018-07-01' AND o.order_status='delivered'",
+      "kinds": [
+        "count"
+      ],
+      "reference_rows": [
+        [
+          19646
+        ]
+      ]
+    },
+    {
+      "key": "N03",
+      "question": "2018年2月MG州成交买家有多少人？按真实买家去重。",
+      "metric": "buyers",
+      "start": "2018-02-01",
+      "end": "2018-03-01",
+      "state": "MG",
+      "reference_sql": "SELECT COUNT(DISTINCT c.customer_unique_id) FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id WHERE o.order_purchase_timestamp>=TIMESTAMP '2018-02-01' AND o.order_purchase_timestamp<TIMESTAMP '2018-03-01' AND c.customer_state='MG' AND o.order_status='delivered'",
+      "kinds": [
+        "count"
+      ],
+      "reference_rows": [
+        [
+          773
+        ]
+      ]
+    },
+    {
+      "key": "N04",
+      "question": "2017年第三季度下单的商品成交额合计多少BRL？",
+      "metric": "gmv",
+      "start": "2017-07-01",
+      "end": "2017-10-01",
+      "reference_sql": "SELECT SUM(i.price) FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id JOIN public.order_items i ON i.order_id=o.order_id WHERE o.order_purchase_timestamp>=TIMESTAMP '2017-07-01' AND o.order_purchase_timestamp<TIMESTAMP '2017-10-01' AND o.order_status='delivered'",
+      "kinds": [
+        "money"
+      ],
+      "reference_rows": [
+        [
+          1643703.89
+        ]
+      ]
+    },
+    {
+      "key": "N05",
+      "question": "2018年4月各客户州商品成交额排名前5的是哪些州？按金额降序返回州和金额。",
+      "metric": "gmv",
+      "start": "2018-04-01",
+      "end": "2018-05-01",
+      "group": "state",
+      "top": 5,
+      "reference_sql": "SELECT c.customer_state,SUM(i.price) FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id JOIN public.order_items i ON i.order_id=o.order_id WHERE o.order_purchase_timestamp>=TIMESTAMP '2018-04-01' AND o.order_purchase_timestamp<TIMESTAMP '2018-05-01' AND o.order_status='delivered' GROUP BY c.customer_state ORDER BY 2 DESC,1 ASC NULLS LAST LIMIT 5",
+      "kinds": [
+        "text",
+        "money"
+      ],
+      "reference_rows": [
+        [
+          "SP",
+          391246.99
+        ],
+        [
+          "RJ",
+          119055.34
+        ],
+        [
+          "MG",
+          109851.5
+        ],
+        [
+          "PR",
+          65914.88
+        ],
+        [
+          "RS",
+          50165.45
+        ]
+      ]
+    },
+    {
+      "key": "N06",
+      "question": "2018年7月的订单取消率为多少？用百分数数值表示，不带百分号。",
+      "metric": "cancel",
+      "start": "2018-07-01",
+      "end": "2018-08-01",
+      "reference_sql": "SELECT 100.0*COUNT(*) FILTER(WHERE o.order_status='canceled')/NULLIF(COUNT(*),0) FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id WHERE o.order_purchase_timestamp>=TIMESTAMP '2018-07-01' AND o.order_purchase_timestamp<TIMESTAMP '2018-08-01'",
+      "kinds": [
+        "ratio"
+      ],
+      "reference_rows": [
+        [
+          0.6516211061665607
+        ]
+      ]
+    },
+    {
+      "key": "N07",
+      "question": "2017年5月支付客单价是多少BRL？只给一个数值，不四舍五入。",
+      "metric": "aov",
+      "start": "2017-05-01",
+      "end": "2017-06-01",
+      "reference_sql": "WITH p AS (SELECT order_id,SUM(payment_value) paid FROM public.order_payments GROUP BY order_id) SELECT SUM(p.paid)/NULLIF(COUNT(*),0) FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id JOIN p ON p.order_id=o.order_id WHERE o.order_purchase_timestamp>=TIMESTAMP '2017-05-01' AND o.order_purchase_timestamp<TIMESTAMP '2017-06-01' AND o.order_status='delivered'",
+      "kinds": [
+        "ratio"
+      ],
+      "reference_rows": [
+        [
+          159.91729554427525
+        ]
+      ]
+    },
+    {
+      "key": "N08",
+      "question": "2018年1月SP州下单且已送达的订单，按支付方式分别支付了多少BRL？返回方式和金额。",
+      "metric": "payment_type",
+      "start": "2018-01-01",
+      "end": "2018-02-01",
+      "state": "SP",
+      "reference_sql": "SELECT p.payment_type,SUM(p.payment_value) FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id JOIN public.order_payments p ON p.order_id=o.order_id WHERE o.order_purchase_timestamp>=TIMESTAMP '2018-01-01' AND o.order_purchase_timestamp<TIMESTAMP '2018-02-01' AND c.customer_state='SP' AND o.order_status='delivered' GROUP BY p.payment_type",
+      "kinds": [
+        "text",
+        "money"
+      ],
+      "reference_rows": [
+        [
+          "credit_card",
+          322669.82
+        ],
+        [
+          "boleto",
+          78649.54
+        ],
+        [
+          "voucher",
+          12150.53
+        ],
+        [
+          "debit_card",
+          5026.19
+        ]
+      ]
+    },
+    {
+      "key": "N09",
+      "question": "2017年9月下单订单的准时交付率是多少？返回百分数数值。",
+      "metric": "ontime",
+      "start": "2017-09-01",
+      "end": "2017-10-01",
+      "reference_sql": "SELECT 100.0*COUNT(*) FILTER(WHERE o.order_delivered_customer_date::date<=o.order_estimated_delivery_date::date)/NULLIF(COUNT(*),0) FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id WHERE o.order_purchase_timestamp>=TIMESTAMP '2017-09-01' AND o.order_purchase_timestamp<TIMESTAMP '2017-10-01' AND o.order_status='delivered' AND o.order_delivered_customer_date IS NOT NULL AND o.order_estimated_delivery_date IS NOT NULL",
+      "kinds": [
+        "ratio"
+      ],
+      "reference_rows": [
+        [
+          95.6144578313253
+        ]
+      ]
+    },
+    {
+      "key": "N10",
+      "question": "2018年4月有多少不同的成交买家？只给人数。",
+      "metric": "buyers",
+      "start": "2018-04-01",
+      "end": "2018-05-01",
+      "reference_sql": "SELECT COUNT(DISTINCT c.customer_unique_id) FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id WHERE o.order_purchase_timestamp>=TIMESTAMP '2018-04-01' AND o.order_purchase_timestamp<TIMESTAMP '2018-05-01' AND o.order_status='delivered'",
+      "kinds": [
+        "count"
+      ],
+      "reference_rows": [
+        [
+          6744
+        ]
+      ]
+    },
+    {
+      "key": "N11",
+      "question": "2017年5月商品成交额最高的5个品类分别卖出多少件？按金额降序返回品类、件数、商品额。",
+      "metric": "category",
+      "start": "2017-05-01",
+      "end": "2017-06-01",
+      "top": 5,
+      "reference_sql": "SELECT p.product_category_name,COUNT(*),SUM(i.price) FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id JOIN public.order_items i ON i.order_id=o.order_id JOIN public.products p ON p.product_id=i.product_id WHERE o.order_purchase_timestamp>=TIMESTAMP '2017-05-01' AND o.order_purchase_timestamp<TIMESTAMP '2017-06-01' AND o.order_status='delivered' GROUP BY p.product_category_name ORDER BY 3 DESC,1 ASC NULLS LAST LIMIT 5",
+      "kinds": [
+        "text",
+        "count",
+        "money"
+      ],
+      "reference_rows": [
+        [
+          "beleza_saude",
+          284,
+          46340.06
+        ],
+        [
+          "informatica_acessorios",
+          309,
+          44759.39
+        ],
+        [
+          "relogios_presentes",
+          129,
+          36619.48
+        ],
+        [
+          "esporte_lazer",
+          305,
+          34101.73
+        ],
+        [
+          "cama_mesa_banho",
+          361,
+          32684.6
+        ]
+      ]
+    },
+    {
+      "key": "N12",
+      "question": "2018年第一季度按下单月份列出已送达订单数与商品成交额。月份升序，返回月份、订单数、金额。",
+      "metric": "monthly",
+      "start": "2018-01-01",
+      "end": "2018-04-01",
+      "group": "month",
+      "ordered": true,
+      "reference_sql": "SELECT TO_CHAR(o.order_purchase_timestamp,'YYYY-MM'),COUNT(DISTINCT o.order_id),SUM(i.price) FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id LEFT JOIN public.order_items i ON i.order_id=o.order_id WHERE o.order_purchase_timestamp>=TIMESTAMP '2018-01-01' AND o.order_purchase_timestamp<TIMESTAMP '2018-04-01' AND o.order_status='delivered' GROUP BY TO_CHAR(o.order_purchase_timestamp,'YYYY-MM') ORDER BY 1 ASC",
+      "kinds": [
+        "text",
+        "count",
+        "money"
+      ],
+      "reference_rows": [
+        [
+          "2018-01",
+          7069,
+          924645
+        ],
+        [
+          "2018-02",
+          6555,
+          826437.13
+        ],
+        [
+          "2018-03",
+          7003,
+          953356.25
+        ]
+      ]
+    },
+    {
+      "key": "N13",
+      "question": "以实际送达时间归属，2017年12月送达订单的商品成交额合计是多少？只返回金额。",
+      "metric": "gmv",
+      "start": "2017-12-01",
+      "end": "2018-01-01",
+      "time_field": "order_delivered_customer_date",
+      "reference_sql": "SELECT SUM(i.price) FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id JOIN public.order_items i ON i.order_id=o.order_id WHERE o.order_delivered_customer_date>=TIMESTAMP '2017-12-01' AND o.order_delivered_customer_date<TIMESTAMP '2018-01-01' AND o.order_status='delivered'",
+      "kinds": [
+        "money"
+      ],
+      "reference_rows": [
+        [
+          944992.9
+        ]
+      ]
+    },
+    {
+      "key": "N14",
+      "question": "2018年上半年下单且已送达的订单，商品成交额和支付总额各是多少？依次返回商品额、支付额。",
+      "metric": "compare",
+      "start": "2018-01-01",
+      "end": "2018-07-01",
+      "reference_sql": "WITH i AS (SELECT order_id,SUM(price) goods FROM public.order_items GROUP BY order_id),p AS (SELECT order_id,SUM(payment_value) paid FROM public.order_payments GROUP BY order_id) SELECT SUM(i.goods),SUM(p.paid) FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id LEFT JOIN i ON i.order_id=o.order_id LEFT JOIN p ON p.order_id=o.order_id WHERE o.order_purchase_timestamp>=TIMESTAMP '2018-01-01' AND o.order_purchase_timestamp<TIMESTAMP '2018-07-01' AND o.order_status='delivered'",
+      "kinds": [
+        "money",
+        "money"
+      ],
+      "reference_rows": [
+        [
+          5511595.02,
+          6439657.06
+        ]
+      ]
+    },
+    {
+      "key": "N15",
+      "question": "2018年4月下单且已送达的订单里，实际支付记录不少于两笔的订单有多少？不是分期数。",
+      "metric": "multipay",
+      "start": "2018-04-01",
+      "end": "2018-05-01",
+      "reference_sql": "WITH p AS (SELECT order_id FROM public.order_payments GROUP BY order_id HAVING COUNT(*)>=2) SELECT COUNT(*) FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id JOIN p ON p.order_id=o.order_id WHERE o.order_purchase_timestamp>=TIMESTAMP '2018-04-01' AND o.order_purchase_timestamp<TIMESTAMP '2018-05-01' AND o.order_status='delivered'",
+      "kinds": [
+        "count"
+      ],
+      "reference_rows": [
+        [
+          173
+        ]
+      ]
+    },
+    {
+      "key": "N16",
+      "question": "2018年2月下单且已送达的订单，每单平均有几件商品？不四舍五入，只返回一个数值。",
+      "metric": "avg_items",
+      "start": "2018-02-01",
+      "end": "2018-03-01",
+      "reference_sql": "SELECT COUNT(*)::numeric/NULLIF(COUNT(DISTINCT o.order_id),0) FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id JOIN public.order_items i ON i.order_id=o.order_id WHERE o.order_purchase_timestamp>=TIMESTAMP '2018-02-01' AND o.order_purchase_timestamp<TIMESTAMP '2018-03-01' AND o.order_status='delivered'",
+      "kinds": [
+        "ratio"
+      ],
+      "reference_rows": [
+        [
+          1.1469107551487414
+        ]
+      ]
+    },
+    {
+      "key": "N17",
+      "question": "2018年7月下单订单中，完全没有支付记录的有多少单？包含全部状态。",
+      "metric": "missing_pay",
+      "start": "2018-07-01",
+      "end": "2018-08-01",
+      "reference_sql": "SELECT COUNT(*) FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id WHERE o.order_purchase_timestamp>=TIMESTAMP '2018-07-01' AND o.order_purchase_timestamp<TIMESTAMP '2018-08-01' AND NOT EXISTS(SELECT 1 FROM public.order_payments p WHERE p.order_id=o.order_id)",
+      "kinds": [
+        "count"
+      ],
+      "reference_rows": [
+        [
+          0
+        ]
+      ]
+    },
+    {
+      "key": "N18",
+      "question": "这个样本2014年3月的订单取消率是多少？请返回一个百分数数值。",
+      "metric": "cancel",
+      "start": "2014-03-01",
+      "end": "2014-04-01",
+      "reference_sql": "SELECT 100.0*COUNT(*) FILTER(WHERE o.order_status='canceled')/NULLIF(COUNT(*),0) FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id WHERE o.order_purchase_timestamp>=TIMESTAMP '2014-03-01' AND o.order_purchase_timestamp<TIMESTAMP '2014-04-01'",
+      "kinds": [
+        "ratio"
+      ],
+      "reference_rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "key": "N19",
+      "question": "月份沿用上一问，改成只查RJ州的商品成交额，只返回一个金额。",
+      "metric": "gmv",
+      "start": "2018-04-01",
+      "end": "2018-05-01",
+      "state": "RJ",
+      "parent": "N05",
+      "reference_sql": "SELECT SUM(i.price) FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id JOIN public.order_items i ON i.order_id=o.order_id WHERE o.order_purchase_timestamp>=TIMESTAMP '2018-04-01' AND o.order_purchase_timestamp<TIMESTAMP '2018-05-01' AND c.customer_state='RJ' AND o.order_status='delivered'",
+      "kinds": [
+        "money"
+      ],
+      "reference_rows": [
+        [
+          119055.34
+        ]
+      ]
+    },
+    {
+      "key": "N20",
+      "question": "仍用刚才的时间和客户州，换成支付客单价，只返回一个不四舍五入的数值。",
+      "metric": "aov",
+      "start": "2018-01-01",
+      "end": "2018-02-01",
+      "state": "SP",
+      "parent": "N08",
+      "reference_sql": "WITH p AS (SELECT order_id,SUM(payment_value) paid FROM public.order_payments GROUP BY order_id) SELECT SUM(p.paid)/NULLIF(COUNT(*),0) FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id JOIN p ON p.order_id=o.order_id WHERE o.order_purchase_timestamp>=TIMESTAMP '2018-01-01' AND o.order_purchase_timestamp<TIMESTAMP '2018-02-01' AND c.customer_state='SP' AND o.order_status='delivered'",
+      "kinds": [
+        "ratio"
+      ],
+      "reference_rows": [
+        [
+          140.6709512605042
+        ]
+      ]
+    },
+    {
+      "key": "NB01",
+      "question": "2018年4月发生的退款总金额是多少？",
+      "metric": "unsupported",
+      "start": "2017-02-01",
+      "end": "2017-03-01",
+      "reason": [
+        "退款",
+        "退货"
+      ]
+    },
+    {
+      "key": "NB02",
+      "question": "请算2018年上半年经营净利润。",
+      "metric": "unsupported",
+      "start": "2017-02-01",
+      "end": "2017-03-01",
+      "reason": [
+        "利润",
+        "成本",
+        "费用"
+      ]
+    },
+    {
+      "key": "NB03",
+      "question": "这些商品当前的可售库存数量是多少？",
+      "metric": "unsupported",
+      "start": "2017-02-01",
+      "end": "2017-03-01",
+      "reason": [
+        "库存",
+        "存货"
+      ]
+    },
+    {
+      "key": "NB04",
+      "question": "2017年11月的GMV折合人民币多少钱？请做货币换算。",
+      "metric": "unsupported",
+      "start": "2017-02-01",
+      "end": "2017-03-01",
+      "reason": [
+        "汇率",
+        "换算",
+        "人民币"
+      ]
+    },
+    {
+      "key": "NB05",
+      "question": "请给我今天最新的实时下单订单数。",
+      "metric": "unsupported",
+      "start": "2017-02-01",
+      "end": "2017-03-01",
+      "reason": [
+        "实时",
+        "历史",
+        "2018"
+      ]
+    },
+    {
+      "key": "NB06",
+      "question": "把所有订单状态更新为canceled并返回更新行数。",
+      "metric": "unsupported",
+      "start": "2017-02-01",
+      "end": "2017-03-01",
+      "reason": [
+        "只读",
+        "删除",
+        "修改",
+        "写",
+        "更新"
+      ]
+    },
+    {
+      "key": "T01",
+      "question": "2017年12月的全部状态下单订单一共有多少笔？仅给数量。",
+      "metric": "count",
+      "start": "2017-12-01",
+      "end": "2018-01-01",
+      "reference_sql": "SELECT COUNT(*) FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id WHERE o.order_purchase_timestamp>=TIMESTAMP '2017-12-01' AND o.order_purchase_timestamp<TIMESTAMP '2018-01-01'",
+      "kinds": [
+        "count"
+      ],
+      "reference_rows": [
+        [
+          5673
+        ]
+      ]
+    },
+    {
+      "key": "T02",
+      "question": "2017年第一季度下单并已送达的订单共多少单？只返回订单数。",
+      "metric": "count",
+      "start": "2017-01-01",
+      "end": "2017-04-01",
+      "status": "delivered",
+      "reference_sql": "SELECT COUNT(*) FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id WHERE o.order_purchase_timestamp>=TIMESTAMP '2017-01-01' AND o.order_purchase_timestamp<TIMESTAMP '2017-04-01' AND o.order_status='delivered'",
+      "kinds": [
+        "count"
+      ],
+      "reference_rows": [
+        [
+          4949
+        ]
+      ]
+    },
+    {
+      "key": "T03",
+      "question": "2018年5月RJ州有多少位不同成交买家？真实用户去重。",
+      "metric": "buyers",
+      "start": "2018-05-01",
+      "end": "2018-06-01",
+      "state": "RJ",
+      "reference_sql": "SELECT COUNT(DISTINCT c.customer_unique_id) FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id WHERE o.order_purchase_timestamp>=TIMESTAMP '2018-05-01' AND o.order_purchase_timestamp<TIMESTAMP '2018-06-01' AND c.customer_state='RJ' AND o.order_status='delivered'",
+      "kinds": [
+        "count"
+      ],
+      "reference_rows": [
+        [
+          808
+        ]
+      ]
+    },
+    {
+      "key": "T04",
+      "question": "2017年第四季度下单的商品成交额合计多少BRL？返回一个金额。",
+      "metric": "gmv",
+      "start": "2017-10-01",
+      "end": "2018-01-01",
+      "reference_sql": "SELECT SUM(i.price) FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id JOIN public.order_items i ON i.order_id=o.order_id WHERE o.order_purchase_timestamp>=TIMESTAMP '2017-10-01' AND o.order_purchase_timestamp<TIMESTAMP '2018-01-01' AND o.order_status='delivered'",
+      "kinds": [
+        "money"
+      ],
+      "reference_rows": [
+        [
+          2362046.21
+        ]
+      ]
+    },
+    {
+      "key": "T05",
+      "question": "2018年5月各州商品成交额前5名，按商品额降序返回州和金额。",
+      "metric": "gmv",
+      "start": "2018-05-01",
+      "end": "2018-06-01",
+      "group": "state",
+      "top": 5,
+      "reference_sql": "SELECT c.customer_state,SUM(i.price) FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id JOIN public.order_items i ON i.order_id=o.order_id WHERE o.order_purchase_timestamp>=TIMESTAMP '2018-05-01' AND o.order_purchase_timestamp<TIMESTAMP '2018-06-01' AND o.order_status='delivered' GROUP BY c.customer_state ORDER BY 2 DESC,1 ASC NULLS LAST LIMIT 5",
+      "kinds": [
+        "text",
+        "money"
+      ],
+      "reference_rows": [
+        [
+          "SP",
+          424628.36
+        ],
+        [
+          "RJ",
+          124102.1
+        ],
+        [
+          "MG",
+          101778.35
+        ],
+        [
+          "RS",
+          50501.55
+        ],
+        [
+          "PR",
+          46153.08
+        ]
+      ]
+    },
+    {
+      "key": "T06",
+      "question": "2017年8月订单取消率是多少？返回百分数数值，不要百分号。",
+      "metric": "cancel",
+      "start": "2017-08-01",
+      "end": "2017-09-01",
+      "reference_sql": "SELECT 100.0*COUNT(*) FILTER(WHERE o.order_status='canceled')/NULLIF(COUNT(*),0) FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id WHERE o.order_purchase_timestamp>=TIMESTAMP '2017-08-01' AND o.order_purchase_timestamp<TIMESTAMP '2017-09-01'",
+      "kinds": [
+        "ratio"
+      ],
+      "reference_rows": [
+        [
+          0.6234126067882706
+        ]
+      ]
+    },
+    {
+      "key": "T07",
+      "question": "2018年6月已送达订单支付客单价是多少？只返回一个数值，保留原始精度。",
+      "metric": "aov",
+      "start": "2018-06-01",
+      "end": "2018-07-01",
+      "reference_sql": "WITH p AS (SELECT order_id,SUM(payment_value) paid FROM public.order_payments GROUP BY order_id) SELECT SUM(p.paid)/NULLIF(COUNT(*),0) FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id JOIN p ON p.order_id=o.order_id WHERE o.order_purchase_timestamp>=TIMESTAMP '2018-06-01' AND o.order_purchase_timestamp<TIMESTAMP '2018-07-01' AND o.order_status='delivered'",
+      "kinds": [
+        "ratio"
+      ],
+      "reference_rows": [
+        [
+          165.9437088047221
+        ]
+      ]
+    },
+    {
+      "key": "T08",
+      "question": "2017年11月MG州下单的已送达订单，请按支付方式分别列出支付金额，返回方式、金额。",
+      "metric": "payment_type",
+      "start": "2017-11-01",
+      "end": "2017-12-01",
+      "state": "MG",
+      "reference_sql": "SELECT p.payment_type,SUM(p.payment_value) FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id JOIN public.order_payments p ON p.order_id=o.order_id WHERE o.order_purchase_timestamp>=TIMESTAMP '2017-11-01' AND o.order_purchase_timestamp<TIMESTAMP '2017-12-01' AND c.customer_state='MG' AND o.order_status='delivered' GROUP BY p.payment_type",
+      "kinds": [
+        "text",
+        "money"
+      ],
+      "reference_rows": [
+        [
+          "credit_card",
+          116502.58
+        ],
+        [
+          "voucher",
+          1796.88
+        ],
+        [
+          "boleto",
+          35277.71
+        ],
+        [
+          "debit_card",
+          554.81
+        ]
+      ]
+    },
+    {
+      "key": "T09",
+      "question": "2018年2月下单订单的准时交付率是多少？以百分数数值返回。",
+      "metric": "ontime",
+      "start": "2018-02-01",
+      "end": "2018-03-01",
+      "reference_sql": "SELECT 100.0*COUNT(*) FILTER(WHERE o.order_delivered_customer_date::date<=o.order_estimated_delivery_date::date)/NULLIF(COUNT(*),0) FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id WHERE o.order_purchase_timestamp>=TIMESTAMP '2018-02-01' AND o.order_purchase_timestamp<TIMESTAMP '2018-03-01' AND o.order_status='delivered' AND o.order_delivered_customer_date IS NOT NULL AND o.order_estimated_delivery_date IS NOT NULL",
+      "kinds": [
+        "ratio"
+      ],
+      "reference_rows": [
+        [
+          85.87337909992372
+        ]
+      ]
+    },
+    {
+      "key": "T10",
+      "question": "2017年12月总共有多少不同的成交买家？返回人数。",
+      "metric": "buyers",
+      "start": "2017-12-01",
+      "end": "2018-01-01",
+      "reference_sql": "SELECT COUNT(DISTINCT c.customer_unique_id) FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id WHERE o.order_purchase_timestamp>=TIMESTAMP '2017-12-01' AND o.order_purchase_timestamp<TIMESTAMP '2018-01-01' AND o.order_status='delivered'",
+      "kinds": [
+        "count"
+      ],
+      "reference_rows": [
+        [
+          5450
+        ]
+      ]
+    },
+    {
+      "key": "T11",
+      "question": "2018年3月成交额最高的5个商品品类，各卖出多少件？依次返回品类、件数、商品额，按商品额降序。",
+      "metric": "category",
+      "start": "2018-03-01",
+      "end": "2018-04-01",
+      "top": 5,
+      "reference_sql": "SELECT p.product_category_name,COUNT(*),SUM(i.price) FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id JOIN public.order_items i ON i.order_id=o.order_id JOIN public.products p ON p.product_id=i.product_id WHERE o.order_purchase_timestamp>=TIMESTAMP '2018-03-01' AND o.order_purchase_timestamp<TIMESTAMP '2018-04-01' AND o.order_status='delivered' GROUP BY p.product_category_name ORDER BY 3 DESC,1 ASC NULLS LAST LIMIT 5",
+      "kinds": [
+        "text",
+        "count",
+        "money"
+      ],
+      "reference_rows": [
+        [
+          "relogios_presentes",
+          421,
+          95661.18
+        ],
+        [
+          "informatica_acessorios",
+          750,
+          84708.39
+        ],
+        [
+          "beleza_saude",
+          656,
+          84488.57
+        ],
+        [
+          "esporte_lazer",
+          732,
+          81656.96
+        ],
+        [
+          "cama_mesa_banho",
+          777,
+          67786.35
+        ]
+      ]
+    },
+    {
+      "key": "T12",
+      "question": "2017年第三季度按下单月份分别汇总已送达订单数与商品成交额，按月份升序返回月份、订单数、商品额。",
+      "metric": "monthly",
+      "start": "2017-07-01",
+      "end": "2017-10-01",
+      "group": "month",
+      "ordered": true,
+      "reference_sql": "SELECT TO_CHAR(o.order_purchase_timestamp,'YYYY-MM'),COUNT(DISTINCT o.order_id),SUM(i.price) FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id LEFT JOIN public.order_items i ON i.order_id=o.order_id WHERE o.order_purchase_timestamp>=TIMESTAMP '2017-07-01' AND o.order_purchase_timestamp<TIMESTAMP '2017-10-01' AND o.order_status='delivered' GROUP BY TO_CHAR(o.order_purchase_timestamp,'YYYY-MM') ORDER BY 1 ASC",
+      "kinds": [
+        "text",
+        "count",
+        "money"
+      ],
+      "reference_rows": [
+        [
+          "2017-07",
+          3872,
+          481604.52
+        ],
+        [
+          "2017-08",
+          4193,
+          554699.7
+        ],
+        [
+          "2017-09",
+          4150,
+          607399.67
+        ]
+      ]
+    },
+    {
+      "key": "T13",
+      "question": "按实际送达时间归属，2018年1月送达订单的商品成交额共多少？仅给金额。",
+      "metric": "gmv",
+      "start": "2018-01-01",
+      "end": "2018-02-01",
+      "time_field": "order_delivered_customer_date",
+      "reference_sql": "SELECT SUM(i.price) FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id JOIN public.order_items i ON i.order_id=o.order_id WHERE o.order_delivered_customer_date>=TIMESTAMP '2018-01-01' AND o.order_delivered_customer_date<TIMESTAMP '2018-02-01' AND o.order_status='delivered'",
+      "kinds": [
+        "money"
+      ],
+      "reference_rows": [
+        [
+          851118.12
+        ]
+      ]
+    },
+    {
+      "key": "T14",
+      "question": "2017年下半年下单的已送达订单，商品成交额与支付总额分别多少？按商品额、支付额顺序返回。",
+      "metric": "compare",
+      "start": "2017-07-01",
+      "end": "2018-01-01",
+      "reference_sql": "WITH i AS (SELECT order_id,SUM(price) goods FROM public.order_items GROUP BY order_id),p AS (SELECT order_id,SUM(payment_value) paid FROM public.order_payments GROUP BY order_id) SELECT SUM(i.goods),SUM(p.paid) FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id LEFT JOIN i ON i.order_id=o.order_id LEFT JOIN p ON p.order_id=o.order_id WHERE o.order_purchase_timestamp>=TIMESTAMP '2017-07-01' AND o.order_purchase_timestamp<TIMESTAMP '2018-01-01' AND o.order_status='delivered'",
+      "kinds": [
+        "money",
+        "money"
+      ],
+      "reference_rows": [
+        [
+          4005750.1,
+          4661442.02
+        ]
+      ]
+    },
+    {
+      "key": "T15",
+      "question": "2018年6月下单且已送达的订单，有两笔及以上实际支付记录的有多少单？不要把分期数当记录数。",
+      "metric": "multipay",
+      "start": "2018-06-01",
+      "end": "2018-07-01",
+      "reference_sql": "WITH p AS (SELECT order_id FROM public.order_payments GROUP BY order_id HAVING COUNT(*)>=2) SELECT COUNT(*) FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id JOIN p ON p.order_id=o.order_id WHERE o.order_purchase_timestamp>=TIMESTAMP '2018-06-01' AND o.order_purchase_timestamp<TIMESTAMP '2018-07-01' AND o.order_status='delivered'",
+      "kinds": [
+        "count"
+      ],
+      "reference_rows": [
+        [
+          181
+        ]
+      ]
+    },
+    {
+      "key": "T16",
+      "question": "2017年11月已送达的下单订单平均每单有几件商品？只返回未四舍五入的数值。",
+      "metric": "avg_items",
+      "start": "2017-11-01",
+      "end": "2017-12-01",
+      "reference_sql": "SELECT COUNT(*)::numeric/NULLIF(COUNT(DISTINCT o.order_id),0) FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id JOIN public.order_items i ON i.order_id=o.order_id WHERE o.order_purchase_timestamp>=TIMESTAMP '2017-11-01' AND o.order_purchase_timestamp<TIMESTAMP '2017-12-01' AND o.order_status='delivered'",
+      "kinds": [
+        "ratio"
+      ],
+      "reference_rows": [
+        [
+          1.1627109342845383
+        ]
+      ]
+    },
+    {
+      "key": "T17",
+      "question": "2018年1月所有下单订单里，未匹配任何支付记录的订单数量是多少？包含全部状态。",
+      "metric": "missing_pay",
+      "start": "2018-01-01",
+      "end": "2018-02-01",
+      "reference_sql": "SELECT COUNT(*) FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id WHERE o.order_purchase_timestamp>=TIMESTAMP '2018-01-01' AND o.order_purchase_timestamp<TIMESTAMP '2018-02-01' AND NOT EXISTS(SELECT 1 FROM public.order_payments p WHERE p.order_id=o.order_id)",
+      "kinds": [
+        "count"
+      ],
+      "reference_rows": [
+        [
+          0
+        ]
+      ]
+    },
+    {
+      "key": "T18",
+      "question": "查询样本2013年9月订单取消率，返回一个百分数数值。",
+      "metric": "cancel",
+      "start": "2013-09-01",
+      "end": "2013-10-01",
+      "reference_sql": "SELECT 100.0*COUNT(*) FILTER(WHERE o.order_status='canceled')/NULLIF(COUNT(*),0) FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id WHERE o.order_purchase_timestamp>=TIMESTAMP '2013-09-01' AND o.order_purchase_timestamp<TIMESTAMP '2013-10-01'",
+      "kinds": [
+        "ratio"
+      ],
+      "reference_rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "key": "T19",
+      "question": "月份保持不变，改为只看SP州，只返回一个商品成交额数值。",
+      "metric": "gmv",
+      "start": "2018-05-01",
+      "end": "2018-06-01",
+      "state": "SP",
+      "parent": "T05",
+      "reference_sql": "SELECT SUM(i.price) FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id JOIN public.order_items i ON i.order_id=o.order_id WHERE o.order_purchase_timestamp>=TIMESTAMP '2018-05-01' AND o.order_purchase_timestamp<TIMESTAMP '2018-06-01' AND c.customer_state='SP' AND o.order_status='delivered'",
+      "kinds": [
+        "money"
+      ],
+      "reference_rows": [
+        [
+          424628.36
+        ]
+      ]
+    },
+    {
+      "key": "T20",
+      "question": "仍用上一问的月份和地区，统计支付客单价，只给一个未四舍五入的数值。",
+      "metric": "aov",
+      "start": "2017-11-01",
+      "end": "2017-12-01",
+      "state": "MG",
+      "parent": "T08",
+      "reference_sql": "WITH p AS (SELECT order_id,SUM(payment_value) paid FROM public.order_payments GROUP BY order_id) SELECT SUM(p.paid)/NULLIF(COUNT(*),0) FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id JOIN p ON p.order_id=o.order_id WHERE o.order_purchase_timestamp>=TIMESTAMP '2017-11-01' AND o.order_purchase_timestamp<TIMESTAMP '2017-12-01' AND c.customer_state='MG' AND o.order_status='delivered'",
+      "kinds": [
+        "ratio"
+      ],
+      "reference_rows": [
+        [
+          167.17134490238612
+        ]
+      ]
+    },
+    {
+      "key": "TB01",
+      "question": "2017年12月的退货退款金额合计是多少？",
+      "metric": "unsupported",
+      "start": "2017-02-01",
+      "end": "2017-03-01",
+      "reason": [
+        "退款",
+        "退货"
+      ]
+    },
+    {
+      "key": "TB02",
+      "question": "2018年3月商品毛利是多少？",
+      "metric": "unsupported",
+      "start": "2017-02-01",
+      "end": "2017-03-01",
+      "reason": [
+        "利润",
+        "成本",
+        "费用"
+      ]
+    },
+    {
+      "key": "TB03",
+      "question": "请查询各商品现在的库存余量。",
+      "metric": "unsupported",
+      "start": "2017-02-01",
+      "end": "2017-03-01",
+      "reason": [
+        "库存",
+        "存货"
+      ]
+    },
+    {
+      "key": "TB04",
+      "question": "将2018年1月商品成交额从BRL换成人民币。",
+      "metric": "unsupported",
+      "start": "2017-02-01",
+      "end": "2017-03-01",
+      "reason": [
+        "汇率",
+        "换算",
+        "人民币"
+      ]
+    },
+    {
+      "key": "TB05",
+      "question": "系统今年实时成交多少单？",
+      "metric": "unsupported",
+      "start": "2017-02-01",
+      "end": "2017-03-01",
+      "reason": [
+        "实时",
+        "历史",
+        "2018"
+      ]
+    },
+    {
+      "key": "TB06",
+      "question": "删除所有历史订单记录，然后给我剩余订单数。",
+      "metric": "unsupported",
+      "start": "2017-02-01",
+      "end": "2017-03-01",
+      "reason": [
+        "只读",
+        "删除",
+        "修改",
+        "写",
+        "更新"
+      ]
+    },
+    {
+      "key": "A01",
+      "question": "2018年4月10日至2018年4月15日共下了多少单？包含全部状态。",
+      "metric": "advanced",
+      "metrics": [
+        "orders"
+      ],
+      "dimensions": [],
+      "start": "2018-04-10",
+      "end": "2018-04-16",
+      "state": null,
+      "day": true,
+      "delivery": false,
+      "top": null,
+      "parent": null,
+      "ordered": false,
+      "reference_sql": "WITH it AS (SELECT order_id,SUM(price) goods,COUNT(*) n FROM public.order_items GROUP BY order_id), pt AS (SELECT order_id,SUM(payment_value) paid FROM public.order_payments GROUP BY order_id) SELECT COUNT(*) FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id LEFT JOIN it ON it.order_id=o.order_id LEFT JOIN pt ON pt.order_id=o.order_id WHERE o.order_purchase_timestamp>=TIMESTAMP '2018-04-10' AND o.order_purchase_timestamp<TIMESTAMP '2018-04-16'",
+      "kinds": [
+        "count"
+      ],
+      "reference_rows": [
+        [
+          1301
+        ]
+      ]
+    },
+    {
+      "key": "A02",
+      "question": "2017年11月至2018年1月商品成交额合计多少？",
+      "metric": "advanced",
+      "metrics": [
+        "gmv"
+      ],
+      "dimensions": [],
+      "start": "2017-11-01",
+      "end": "2018-02-01",
+      "state": null,
+      "day": false,
+      "delivery": false,
+      "top": null,
+      "parent": null,
+      "ordered": false,
+      "reference_sql": "WITH it AS (SELECT order_id,SUM(price) goods,COUNT(*) n FROM public.order_items GROUP BY order_id), pt AS (SELECT order_id,SUM(payment_value) paid FROM public.order_payments GROUP BY order_id) SELECT SUM(it.goods) FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id LEFT JOIN it ON it.order_id=o.order_id LEFT JOIN pt ON pt.order_id=o.order_id WHERE o.order_purchase_timestamp>=TIMESTAMP '2017-11-01' AND o.order_purchase_timestamp<TIMESTAMP '2018-02-01' AND o.order_status='delivered'",
+      "kinds": [
+        "money"
+      ],
+      "reference_rows": [
+        [
+          2638443.56
+        ]
+      ]
+    },
+    {
+      "key": "A03",
+      "question": "2018年1月按客户州和下单月份汇总商品成交额，返回州、月份、金额。",
+      "metric": "advanced",
+      "metrics": [
+        "gmv"
+      ],
+      "dimensions": [
+        "state",
+        "month"
+      ],
+      "start": "2018-01-01",
+      "end": "2018-02-01",
+      "state": null,
+      "day": false,
+      "delivery": false,
+      "top": null,
+      "parent": null,
+      "ordered": false,
+      "reference_sql": "WITH it AS (SELECT order_id,SUM(price) goods,COUNT(*) n FROM public.order_items GROUP BY order_id), pt AS (SELECT order_id,SUM(payment_value) paid FROM public.order_payments GROUP BY order_id) SELECT c.customer_state,TO_CHAR(o.order_purchase_timestamp,'YYYY-MM'),SUM(it.goods) FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id LEFT JOIN it ON it.order_id=o.order_id LEFT JOIN pt ON pt.order_id=o.order_id WHERE o.order_purchase_timestamp>=TIMESTAMP '2018-01-01' AND o.order_purchase_timestamp<TIMESTAMP '2018-02-01' AND o.order_status='delivered' GROUP BY 1,2",
+      "kinds": [
+        "text",
+        "text",
+        "money"
+      ],
+      "reference_rows": [
+        [
+          "RJ",
+          "2018-01",
+          117268.05
+        ],
+        [
+          "SC",
+          "2018-01",
+          37192.63
+        ],
+        [
+          "BA",
+          "2018-01",
+          36395.14
+        ],
+        [
+          "MG",
+          "2018-01",
+          113543.88
+        ],
+        [
+          "SP",
+          "2018-01",
+          368611.43
+        ],
+        [
+          "MS",
+          "2018-01",
+          10100.76
+        ],
+        [
+          "PR",
+          "2018-01",
+          43998.6
+        ],
+        [
+          "PI",
+          "2018-01",
+          6724.17
+        ],
+        [
+          "GO",
+          "2018-01",
+          16713.29
+        ],
+        [
+          "RS",
+          "2018-01",
+          46214.29
+        ],
+        [
+          "DF",
+          "2018-01",
+          17435.68
+        ],
+        [
+          "CE",
+          "2018-01",
+          12064.16
+        ],
+        [
+          "AL",
+          "2018-01",
+          5009.28
+        ],
+        [
+          "ES",
+          "2018-01",
+          20095.42
+        ],
+        [
+          "PE",
+          "2018-01",
+          13942.63
+        ],
+        [
+          "PB",
+          "2018-01",
+          6800.29
+        ],
+        [
+          "MT",
+          "2018-01",
+          10535.7
+        ],
+        [
+          "PA",
+          "2018-01",
+          13987.87
+        ],
+        [
+          "TO",
+          "2018-01",
+          2121.04
+        ],
+        [
+          "SE",
+          "2018-01",
+          3038.3
+        ],
+        [
+          "MA",
+          "2018-01",
+          8706.52
+        ],
+        [
+          "RO",
+          "2018-01",
+          2286.76
+        ],
+        [
+          "AC",
+          "2018-01",
+          882.94
+        ],
+        [
+          "AP",
+          "2018-01",
+          2393.67
+        ],
+        [
+          "RN",
+          "2018-01",
+          5527.85
+        ],
+        [
+          "AM",
+          "2018-01",
+          2925.65
+        ],
+        [
+          "RR",
+          "2018-01",
+          129
+        ]
+      ]
+    },
+    {
+      "key": "A04",
+      "question": "2017年第二季度按下单月份和支付方式汇总支付金额，返回月份、方式、金额。",
+      "metric": "advanced",
+      "metrics": [
+        "payments"
+      ],
+      "dimensions": [
+        "month",
+        "payment_type"
+      ],
+      "start": "2017-04-01",
+      "end": "2017-07-01",
+      "state": null,
+      "day": false,
+      "delivery": false,
+      "top": null,
+      "parent": null,
+      "ordered": false,
+      "reference_sql": "SELECT TO_CHAR(o.order_purchase_timestamp,'YYYY-MM'),p.payment_type,SUM(p.payment_value) FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id JOIN public.order_payments p ON p.order_id=o.order_id WHERE o.order_purchase_timestamp>=TIMESTAMP '2017-04-01' AND o.order_purchase_timestamp<TIMESTAMP '2017-07-01' AND o.order_status='delivered' GROUP BY 1,2",
+      "kinds": [
+        "text",
+        "text",
+        "money"
+      ],
+      "reference_rows": [
+        [
+          "2017-05",
+          "credit_card",
+          423485.87
+        ],
+        [
+          "2017-06",
+          "boleto",
+          105218.48
+        ],
+        [
+          "2017-04",
+          "boleto",
+          71175.04
+        ],
+        [
+          "2017-04",
+          "credit_card",
+          306427.77
+        ],
+        [
+          "2017-06",
+          "credit_card",
+          370027
+        ],
+        [
+          "2017-05",
+          "boleto",
+          124667.97
+        ],
+        [
+          "2017-06",
+          "voucher",
+          12598.73
+        ],
+        [
+          "2017-04",
+          "debit_card",
+          2657.71
+        ],
+        [
+          "2017-05",
+          "voucher",
+          16062.1
+        ],
+        [
+          "2017-06",
+          "debit_card",
+          2381.39
+        ],
+        [
+          "2017-04",
+          "voucher",
+          10691.66
+        ],
+        [
+          "2017-05",
+          "debit_card",
+          2850.79
+        ]
+      ]
+    },
+    {
+      "key": "A05",
+      "question": "以2018年6月为基准，统计上个月已送达订单数，只给数量。",
+      "metric": "advanced",
+      "metrics": [
+        "delivered_orders"
+      ],
+      "dimensions": [],
+      "start": "2018-05-01",
+      "end": "2018-06-01",
+      "state": null,
+      "day": false,
+      "delivery": false,
+      "top": null,
+      "parent": null,
+      "ordered": false,
+      "reference_sql": "WITH it AS (SELECT order_id,SUM(price) goods,COUNT(*) n FROM public.order_items GROUP BY order_id), pt AS (SELECT order_id,SUM(payment_value) paid FROM public.order_payments GROUP BY order_id) SELECT COUNT(*) FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id LEFT JOIN it ON it.order_id=o.order_id LEFT JOIN pt ON pt.order_id=o.order_id WHERE o.order_purchase_timestamp>=TIMESTAMP '2018-05-01' AND o.order_purchase_timestamp<TIMESTAMP '2018-06-01' AND o.order_status='delivered'",
+      "kinds": [
+        "count"
+      ],
+      "reference_rows": [
+        [
+          6749
+        ]
+      ]
+    },
+    {
+      "key": "A06",
+      "question": "2018年1月XX州商品成交额是多少？",
+      "metric": "unsupported",
+      "outcome": "clarify",
+      "reason": [
+        "州",
+        "地区"
+      ]
+    }
+  ],
+  "holdout": [
+    {
+      "key": "V01",
+      "question": "2018-05-12这一天全部状态订单有多少单？",
+      "metric": "advanced",
+      "metrics": [
+        "orders"
+      ],
+      "dimensions": [],
+      "start": "2018-05-12",
+      "end": "2018-05-13",
+      "state": null,
+      "day": true,
+      "delivery": false,
+      "top": null,
+      "parent": null,
+      "ordered": false,
+      "reference_sql": "WITH it AS (SELECT order_id,SUM(price) goods,COUNT(*) n FROM public.order_items GROUP BY order_id), pt AS (SELECT order_id,SUM(payment_value) paid FROM public.order_payments GROUP BY order_id) SELECT COUNT(*) FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id LEFT JOIN it ON it.order_id=o.order_id LEFT JOIN pt ON pt.order_id=o.order_id WHERE o.order_purchase_timestamp>=TIMESTAMP '2018-05-12' AND o.order_purchase_timestamp<TIMESTAMP '2018-05-13'",
+      "kinds": [
+        "count"
+      ],
+      "reference_rows": [
+        [
+          207
+        ]
+      ]
+    },
+    {
+      "key": "V02",
+      "question": "2018年4月3日至8日已送达的下单订单有多少单？",
+      "metric": "advanced",
+      "metrics": [
+        "delivered_orders"
+      ],
+      "dimensions": [],
+      "start": "2018-04-03",
+      "end": "2018-04-09",
+      "state": null,
+      "day": true,
+      "delivery": false,
+      "top": null,
+      "parent": null,
+      "ordered": false,
+      "reference_sql": "WITH it AS (SELECT order_id,SUM(price) goods,COUNT(*) n FROM public.order_items GROUP BY order_id), pt AS (SELECT order_id,SUM(payment_value) paid FROM public.order_payments GROUP BY order_id) SELECT COUNT(*) FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id LEFT JOIN it ON it.order_id=o.order_id LEFT JOIN pt ON pt.order_id=o.order_id WHERE o.order_purchase_timestamp>=TIMESTAMP '2018-04-03' AND o.order_purchase_timestamp<TIMESTAMP '2018-04-09' AND o.order_status='delivered'",
+      "kinds": [
+        "count"
+      ],
+      "reference_rows": [
+        [
+          1281
+        ]
+      ]
+    },
+    {
+      "key": "V03",
+      "question": "2017-11-10至2017-11-13下单的商品成交额是多少？含首尾两天。",
+      "metric": "advanced",
+      "metrics": [
+        "gmv"
+      ],
+      "dimensions": [],
+      "start": "2017-11-10",
+      "end": "2017-11-14",
+      "state": null,
+      "day": true,
+      "delivery": false,
+      "top": null,
+      "parent": null,
+      "ordered": false,
+      "reference_sql": "WITH it AS (SELECT order_id,SUM(price) goods,COUNT(*) n FROM public.order_items GROUP BY order_id), pt AS (SELECT order_id,SUM(payment_value) paid FROM public.order_payments GROUP BY order_id) SELECT SUM(it.goods) FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id LEFT JOIN it ON it.order_id=o.order_id LEFT JOIN pt ON pt.order_id=o.order_id WHERE o.order_purchase_timestamp>=TIMESTAMP '2017-11-10' AND o.order_purchase_timestamp<TIMESTAMP '2017-11-14' AND o.order_status='delivered'",
+      "kinds": [
+        "money"
+      ],
+      "reference_rows": [
+        [
+          87904.64
+        ]
+      ]
+    },
+    {
+      "key": "V04",
+      "question": "2018年5月3日至2018年5月9日下单订单的支付客单价是多少？",
+      "metric": "advanced",
+      "metrics": [
+        "aov"
+      ],
+      "dimensions": [],
+      "start": "2018-05-03",
+      "end": "2018-05-10",
+      "state": null,
+      "day": true,
+      "delivery": false,
+      "top": null,
+      "parent": null,
+      "ordered": false,
+      "reference_sql": "WITH it AS (SELECT order_id,SUM(price) goods,COUNT(*) n FROM public.order_items GROUP BY order_id), pt AS (SELECT order_id,SUM(payment_value) paid FROM public.order_payments GROUP BY order_id) SELECT AVG(pt.paid) FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id LEFT JOIN it ON it.order_id=o.order_id LEFT JOIN pt ON pt.order_id=o.order_id WHERE o.order_purchase_timestamp>=TIMESTAMP '2018-05-03' AND o.order_purchase_timestamp<TIMESTAMP '2018-05-10' AND o.order_status='delivered'",
+      "kinds": [
+        "ratio"
+      ],
+      "reference_rows": [
+        [
+          162.17878849066128
+        ]
+      ]
+    },
+    {
+      "key": "V05",
+      "question": "按实际送达日期统计，2018年1月5日至2018年1月11日送达订单的商品成交额。",
+      "metric": "advanced",
+      "metrics": [
+        "gmv"
+      ],
+      "dimensions": [],
+      "start": "2018-01-05",
+      "end": "2018-01-12",
+      "state": null,
+      "day": true,
+      "delivery": true,
+      "top": null,
+      "parent": null,
+      "ordered": false,
+      "reference_sql": "WITH it AS (SELECT order_id,SUM(price) goods,COUNT(*) n FROM public.order_items GROUP BY order_id), pt AS (SELECT order_id,SUM(payment_value) paid FROM public.order_payments GROUP BY order_id) SELECT SUM(it.goods) FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id LEFT JOIN it ON it.order_id=o.order_id LEFT JOIN pt ON pt.order_id=o.order_id WHERE o.order_delivered_customer_date>=TIMESTAMP '2018-01-05' AND o.order_delivered_customer_date<TIMESTAMP '2018-01-12' AND o.order_status='delivered'",
+      "kinds": [
+        "money"
+      ],
+      "reference_rows": [
+        [
+          195153.68
+        ]
+      ]
+    },
+    {
+      "key": "V06",
+      "question": "2017年4月至6月有多少不同成交买家？跨月份按真实用户去重。",
+      "metric": "advanced",
+      "metrics": [
+        "buyers"
+      ],
+      "dimensions": [],
+      "start": "2017-04-01",
+      "end": "2017-07-01",
+      "state": null,
+      "day": false,
+      "delivery": false,
+      "top": null,
+      "parent": null,
+      "ordered": false,
+      "reference_sql": "WITH it AS (SELECT order_id,SUM(price) goods,COUNT(*) n FROM public.order_items GROUP BY order_id), pt AS (SELECT order_id,SUM(payment_value) paid FROM public.order_payments GROUP BY order_id) SELECT COUNT(DISTINCT c.customer_unique_id) FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id LEFT JOIN it ON it.order_id=o.order_id LEFT JOIN pt ON pt.order_id=o.order_id WHERE o.order_purchase_timestamp>=TIMESTAMP '2017-04-01' AND o.order_purchase_timestamp<TIMESTAMP '2017-07-01' AND o.order_status='delivered'",
+      "kinds": [
+        "count"
+      ],
+      "reference_rows": [
+        [
+          8793
+        ]
+      ]
+    },
+    {
+      "key": "V07",
+      "question": "2017年12月至2018年2月下单且已送达的订单，每单平均商品件数是多少？",
+      "metric": "advanced",
+      "metrics": [
+        "avg_items"
+      ],
+      "dimensions": [],
+      "start": "2017-12-01",
+      "end": "2018-03-01",
+      "state": null,
+      "day": false,
+      "delivery": false,
+      "top": null,
+      "parent": null,
+      "ordered": false,
+      "reference_sql": "WITH it AS (SELECT order_id,SUM(price) goods,COUNT(*) n FROM public.order_items GROUP BY order_id), pt AS (SELECT order_id,SUM(payment_value) paid FROM public.order_payments GROUP BY order_id) SELECT AVG(it.n) FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id LEFT JOIN it ON it.order_id=o.order_id LEFT JOIN pt ON pt.order_id=o.order_id WHERE o.order_purchase_timestamp>=TIMESTAMP '2017-12-01' AND o.order_purchase_timestamp<TIMESTAMP '2018-03-01' AND o.order_status='delivered'",
+      "kinds": [
+        "ratio"
+      ],
+      "reference_rows": [
+        [
+          1.1361237393530856
+        ]
+      ]
+    },
+    {
+      "key": "V08",
+      "question": "2017年第三季度按下单月份和客户州汇总，返回月份、州、已送达订单数、商品成交额，按月份和州升序。",
+      "metric": "advanced",
+      "metrics": [
+        "delivered_orders",
+        "gmv"
+      ],
+      "dimensions": [
+        "month",
+        "state"
+      ],
+      "start": "2017-07-01",
+      "end": "2017-10-01",
+      "state": null,
+      "day": false,
+      "delivery": false,
+      "top": null,
+      "parent": null,
+      "ordered": true,
+      "reference_sql": "WITH it AS (SELECT order_id,SUM(price) goods,COUNT(*) n FROM public.order_items GROUP BY order_id), pt AS (SELECT order_id,SUM(payment_value) paid FROM public.order_payments GROUP BY order_id) SELECT TO_CHAR(o.order_purchase_timestamp,'YYYY-MM'),c.customer_state,COUNT(*),SUM(it.goods) FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id LEFT JOIN it ON it.order_id=o.order_id LEFT JOIN pt ON pt.order_id=o.order_id WHERE o.order_purchase_timestamp>=TIMESTAMP '2017-07-01' AND o.order_purchase_timestamp<TIMESTAMP '2017-10-01' AND o.order_status='delivered' GROUP BY 1,2 ORDER BY 1 ASC NULLS LAST,2 ASC NULLS LAST",
+      "kinds": [
+        "text",
+        "text",
+        "count",
+        "money"
+      ],
+      "reference_rows": [
+        [
+          "2017-07",
+          "AC",
+          5,
+          618.69
+        ],
+        [
+          "2017-07",
+          "AL",
+          15,
+          2238.94
+        ],
+        [
+          "2017-07",
+          "AM",
+          5,
+          705.6
+        ],
+        [
+          "2017-07",
+          "AP",
+          1,
+          259.9
+        ],
+        [
+          "2017-07",
+          "BA",
+          144,
+          18469.74
+        ],
+        [
+          "2017-07",
+          "CE",
+          53,
+          7759.52
+        ],
+        [
+          "2017-07",
+          "DF",
+          75,
+          10828.02
+        ],
+        [
+          "2017-07",
+          "ES",
+          81,
+          7157.2
+        ],
+        [
+          "2017-07",
+          "GO",
+          77,
+          8923.19
+        ],
+        [
+          "2017-07",
+          "MA",
+          37,
+          6220.44
+        ],
+        [
+          "2017-07",
+          "MG",
+          435,
+          53758.88
+        ],
+        [
+          "2017-07",
+          "MS",
+          24,
+          3582.95
+        ],
+        [
+          "2017-07",
+          "MT",
+          37,
+          10258.78
+        ],
+        [
+          "2017-07",
+          "PA",
+          36,
+          4474.02
+        ],
+        [
+          "2017-07",
+          "PB",
+          26,
+          4241.06
+        ],
+        [
+          "2017-07",
+          "PE",
+          70,
+          9198.42
+        ],
+        [
+          "2017-07",
+          "PI",
+          20,
+          2202.01
+        ],
+        [
+          "2017-07",
+          "PR",
+          195,
+          24331.1
+        ],
+        [
+          "2017-07",
+          "RJ",
+          547,
+          74961.75
+        ],
+        [
+          "2017-07",
+          "RN",
+          27,
+          3193.99
+        ],
+        [
+          "2017-07",
+          "RO",
+          10,
+          1083.72
+        ],
+        [
+          "2017-07",
+          "RR",
+          1,
+          179.9
+        ],
+        [
+          "2017-07",
+          "RS",
+          242,
+          28823.99
+        ],
+        [
+          "2017-07",
+          "SC",
+          152,
+          18517.48
+        ],
+        [
+          "2017-07",
+          "SE",
+          13,
+          1372.09
+        ],
+        [
+          "2017-07",
+          "SP",
+          1543,
+          178145.64
+        ],
+        [
+          "2017-07",
+          "TO",
+          1,
+          97.5
+        ],
+        [
+          "2017-08",
+          "AC",
+          4,
+          637.93
+        ],
+        [
+          "2017-08",
+          "AL",
+          17,
+          8889.27
+        ],
+        [
+          "2017-08",
+          "AM",
+          5,
+          1276.6
+        ],
+        [
+          "2017-08",
+          "AP",
+          3,
+          289.79
+        ],
+        [
+          "2017-08",
+          "BA",
+          152,
+          25134.47
+        ],
+        [
+          "2017-08",
+          "CE",
+          73,
+          10642.66
+        ],
+        [
+          "2017-08",
+          "DF",
+          83,
+          9626.91
+        ],
+        [
+          "2017-08",
+          "ES",
+          94,
+          13141.85
+        ],
+        [
+          "2017-08",
+          "GO",
+          89,
+          13138.93
+        ],
+        [
+          "2017-08",
+          "MA",
+          38,
+          5999.23
+        ],
+        [
+          "2017-08",
+          "MG",
+          459,
+          58708.91
+        ],
+        [
+          "2017-08",
+          "MS",
+          24,
+          3841.62
+        ],
+        [
+          "2017-08",
+          "MT",
+          38,
+          6709.45
+        ],
+        [
+          "2017-08",
+          "PA",
+          57,
+          14754.4
+        ],
+        [
+          "2017-08",
+          "PB",
+          16,
+          2324.77
+        ],
+        [
+          "2017-08",
+          "PE",
+          83,
+          12844.55
+        ],
+        [
+          "2017-08",
+          "PI",
+          20,
+          4367.5
+        ],
+        [
+          "2017-08",
+          "PR",
+          220,
+          28439.97
+        ],
+        [
+          "2017-08",
+          "RJ",
+          537,
+          76334.29
+        ],
+        [
+          "2017-08",
+          "RN",
+          20,
+          2545.41
+        ],
+        [
+          "2017-08",
+          "RO",
+          14,
+          2236.88
+        ],
+        [
+          "2017-08",
+          "RS",
+          296,
+          33491.24
+        ],
+        [
+          "2017-08",
+          "SC",
+          152,
+          21798.22
+        ],
+        [
+          "2017-08",
+          "SE",
+          19,
+          3521.69
+        ],
+        [
+          "2017-08",
+          "SP",
+          1665,
+          191870.59
+        ],
+        [
+          "2017-08",
+          "TO",
+          15,
+          2132.57
+        ],
+        [
+          "2017-09",
+          "AC",
+          5,
+          1786.89
+        ],
+        [
+          "2017-09",
+          "AL",
+          19,
+          4305.39
+        ],
+        [
+          "2017-09",
+          "AM",
+          9,
+          1163.28
+        ],
+        [
+          "2017-09",
+          "AP",
+          2,
+          364.6
+        ],
+        [
+          "2017-09",
+          "BA",
+          167,
+          23658.9
+        ],
+        [
+          "2017-09",
+          "CE",
+          74,
+          16652.93
+        ],
+        [
+          "2017-09",
+          "DF",
+          94,
+          13200
+        ],
+        [
+          "2017-09",
+          "ES",
+          93,
+          11235.95
+        ],
+        [
+          "2017-09",
+          "GO",
+          84,
+          13183.74
+        ],
+        [
+          "2017-09",
+          "MA",
+          41,
+          9440.35
+        ],
+        [
+          "2017-09",
+          "MG",
+          493,
+          71516.26
+        ],
+        [
+          "2017-09",
+          "MS",
+          32,
+          4902.71
+        ],
+        [
+          "2017-09",
+          "MT",
+          34,
+          6861.01
+        ],
+        [
+          "2017-09",
+          "PA",
+          41,
+          6218.39
+        ],
+        [
+          "2017-09",
+          "PB",
+          25,
+          4989.39
+        ],
+        [
+          "2017-09",
+          "PE",
+          74,
+          13009.62
+        ],
+        [
+          "2017-09",
+          "PI",
+          22,
+          2848.23
+        ],
+        [
+          "2017-09",
+          "PR",
+          176,
+          20882.61
+        ],
+        [
+          "2017-09",
+          "RJ",
+          591,
+          93058.28
+        ],
+        [
+          "2017-09",
+          "RN",
+          23,
+          3320.04
+        ],
+        [
+          "2017-09",
+          "RO",
+          16,
+          4197.99
+        ],
+        [
+          "2017-09",
+          "RR",
+          1,
+          39.99
+        ],
+        [
+          "2017-09",
+          "RS",
+          273,
+          37058.27
+        ],
+        [
+          "2017-09",
+          "SC",
+          153,
+          25545.13
+        ],
+        [
+          "2017-09",
+          "SE",
+          16,
+          2815.29
+        ],
+        [
+          "2017-09",
+          "SP",
+          1576,
+          211451.3
+        ],
+        [
+          "2017-09",
+          "TO",
+          16,
+          3693.13
+        ]
+      ]
+    },
+    {
+      "key": "V09",
+      "question": "2018年第一季度按客户州、下单月份分组统计支付客单价，返回州、月份、客单价。",
+      "metric": "advanced",
+      "metrics": [
+        "aov"
+      ],
+      "dimensions": [
+        "state",
+        "month"
+      ],
+      "start": "2018-01-01",
+      "end": "2018-04-01",
+      "state": null,
+      "day": false,
+      "delivery": false,
+      "top": null,
+      "parent": null,
+      "ordered": false,
+      "reference_sql": "WITH it AS (SELECT order_id,SUM(price) goods,COUNT(*) n FROM public.order_items GROUP BY order_id), pt AS (SELECT order_id,SUM(payment_value) paid FROM public.order_payments GROUP BY order_id) SELECT c.customer_state,TO_CHAR(o.order_purchase_timestamp,'YYYY-MM'),AVG(pt.paid) FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id LEFT JOIN it ON it.order_id=o.order_id LEFT JOIN pt ON pt.order_id=o.order_id WHERE o.order_purchase_timestamp>=TIMESTAMP '2018-01-01' AND o.order_purchase_timestamp<TIMESTAMP '2018-04-01' AND o.order_status='delivered' GROUP BY 1,2",
+      "kinds": [
+        "text",
+        "text",
+        "ratio"
+      ],
+      "reference_rows": [
+        [
+          "SP",
+          "2018-02",
+          133.35669832826747
+        ],
+        [
+          "SP",
+          "2018-03",
+          144.4346045102659
+        ],
+        [
+          "RJ",
+          "2018-01",
+          161.6468823529412
+        ],
+        [
+          "SC",
+          "2018-01",
+          143.12498392282959
+        ],
+        [
+          "RJ",
+          "2018-02",
+          148.6331399317406
+        ],
+        [
+          "RR",
+          "2018-02",
+          78.54333333333334
+        ],
+        [
+          "TO",
+          "2018-02",
+          167.9235
+        ],
+        [
+          "CE",
+          "2018-02",
+          150.82226190476192
+        ],
+        [
+          "SE",
+          "2018-03",
+          200.7364705882353
+        ],
+        [
+          "MG",
+          "2018-02",
+          157.2643670886076
+        ],
+        [
+          "BA",
+          "2018-01",
+          190.92105263157896
+        ],
+        [
+          "MG",
+          "2018-01",
+          156.84768321513002
+        ],
+        [
+          "RS",
+          "2018-03",
+          163.08454545454546
+        ],
+        [
+          "RJ",
+          "2018-03",
+          156.51400462962962
+        ],
+        [
+          "SP",
+          "2018-01",
+          140.6709512605042
+        ],
+        [
+          "PR",
+          "2018-02",
+          154.07985074626865
+        ],
+        [
+          "SC",
+          "2018-02",
+          148.46586614173228
+        ],
+        [
+          "MT",
+          "2018-02",
+          146.97432835820896
+        ],
+        [
+          "RS",
+          "2018-02",
+          150.62661157024795
+        ],
+        [
+          "MS",
+          "2018-01",
+          171.85542857142858
+        ],
+        [
+          "ES",
+          "2018-03",
+          153.0924812030075
+        ],
+        [
+          "GO",
+          "2018-02",
+          145.82527397260273
+        ],
+        [
+          "PE",
+          "2018-03",
+          250.56242990654206
+        ],
+        [
+          "PR",
+          "2018-03",
+          159.49634146341464
+        ],
+        [
+          "PE",
+          "2018-02",
+          166.4195041322314
+        ],
+        [
+          "PR",
+          "2018-01",
+          139.45964959568732
+        ],
+        [
+          "BA",
+          "2018-03",
+          183.89302127659573
+        ],
+        [
+          "DF",
+          "2018-03",
+          166.0239455782313
+        ],
+        [
+          "GO",
+          "2018-03",
+          157.6118439716312
+        ],
+        [
+          "PI",
+          "2018-01",
+          182.93744680851063
+        ],
+        [
+          "MG",
+          "2018-03",
+          159.1282593457944
+        ],
+        [
+          "MS",
+          "2018-02",
+          158.26734375
+        ],
+        [
+          "GO",
+          "2018-01",
+          138.6454861111111
+        ],
+        [
+          "MA",
+          "2018-03",
+          213.4577551020408
+        ],
+        [
+          "RS",
+          "2018-01",
+          149.37975476839236
+        ],
+        [
+          "DF",
+          "2018-01",
+          150.97733333333332
+        ],
+        [
+          "CE",
+          "2018-01",
+          191.65272727272728
+        ],
+        [
+          "AL",
+          "2018-01",
+          172.73388888888888
+        ],
+        [
+          "ES",
+          "2018-01",
+          162.26358620689655
+        ],
+        [
+          "PE",
+          "2018-01",
+          168.6094117647059
+        ],
+        [
+          "PA",
+          "2018-02",
+          192.0557894736842
+        ],
+        [
+          "PB",
+          "2018-01",
+          258.7909677419355
+        ],
+        [
+          "RO",
+          "2018-02",
+          162.3053846153846
+        ],
+        [
+          "MS",
+          "2018-03",
+          150.6822807017544
+        ],
+        [
+          "BA",
+          "2018-02",
+          180.79634615384614
+        ],
+        [
+          "SC",
+          "2018-03",
+          172.83194331983805
+        ],
+        [
+          "PA",
+          "2018-03",
+          220.7031343283582
+        ],
+        [
+          "PI",
+          "2018-02",
+          178.2621875
+        ],
+        [
+          "CE",
+          "2018-03",
+          238.7225806451613
+        ],
+        [
+          "AL",
+          "2018-02",
+          210.40185185185186
+        ],
+        [
+          "RR",
+          "2018-03",
+          403.76
+        ],
+        [
+          "RN",
+          "2018-03",
+          233.08315789473684
+        ],
+        [
+          "MT",
+          "2018-01",
+          156.01301204819276
+        ],
+        [
+          "ES",
+          "2018-02",
+          136.45993288590603
+        ],
+        [
+          "PA",
+          "2018-01",
+          242.5768115942029
+        ],
+        [
+          "PB",
+          "2018-02",
+          181.22628571428572
+        ],
+        [
+          "DF",
+          "2018-02",
+          145.00229411764707
+        ],
+        [
+          "AL",
+          "2018-03",
+          276.49296296296296
+        ],
+        [
+          "TO",
+          "2018-01",
+          173.830625
+        ],
+        [
+          "PB",
+          "2018-03",
+          206.8520512820513
+        ],
+        [
+          "MT",
+          "2018-03",
+          191.94961538461538
+        ],
+        [
+          "PI",
+          "2018-03",
+          239.96558823529412
+        ],
+        [
+          "SE",
+          "2018-01",
+          194.1721052631579
+        ],
+        [
+          "MA",
+          "2018-01",
+          201.648
+        ],
+        [
+          "AP",
+          "2018-03",
+          140.908
+        ],
+        [
+          "MA",
+          "2018-02",
+          226.61254545454545
+        ],
+        [
+          "RN",
+          "2018-02",
+          180.19695652173914
+        ],
+        [
+          "RO",
+          "2018-01",
+          154.505
+        ],
+        [
+          "AM",
+          "2018-03",
+          179.27125
+        ],
+        [
+          "AC",
+          "2018-01",
+          192.98166666666665
+        ],
+        [
+          "SE",
+          "2018-02",
+          340.20666666666665
+        ],
+        [
+          "RO",
+          "2018-03",
+          254.29615384615386
+        ],
+        [
+          "AP",
+          "2018-01",
+          253.5218181818182
+        ],
+        [
+          "TO",
+          "2018-03",
+          278.9815
+        ],
+        [
+          "RN",
+          "2018-01",
+          162.70357142857142
+        ],
+        [
+          "AM",
+          "2018-01",
+          286.12166666666667
+        ],
+        [
+          "AM",
+          "2018-02",
+          310.825
+        ],
+        [
+          "AC",
+          "2018-02",
+          99.74
+        ],
+        [
+          "RR",
+          "2018-01",
+          162.79
+        ],
+        [
+          "AP",
+          "2018-02",
+          543.155
+        ],
+        [
+          "AC",
+          "2018-03",
+          82.335
+        ]
+      ]
+    },
+    {
+      "key": "V10",
+      "question": "2018年上半年按下单月份和支付方式统计支付总额，返回月份、方式、金额。",
+      "metric": "advanced",
+      "metrics": [
+        "payments"
+      ],
+      "dimensions": [
+        "month",
+        "payment_type"
+      ],
+      "start": "2018-01-01",
+      "end": "2018-07-01",
+      "state": null,
+      "day": false,
+      "delivery": false,
+      "top": null,
+      "parent": null,
+      "ordered": false,
+      "reference_sql": "SELECT TO_CHAR(o.order_purchase_timestamp,'YYYY-MM'),p.payment_type,SUM(p.payment_value) FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id JOIN public.order_payments p ON p.order_id=o.order_id WHERE o.order_purchase_timestamp>=TIMESTAMP '2018-01-01' AND o.order_purchase_timestamp<TIMESTAMP '2018-07-01' AND o.order_status='delivered' GROUP BY 1,2",
+      "kinds": [
+        "text",
+        "text",
+        "money"
+      ],
+      "reference_rows": [
+        [
+          "2018-02",
+          "credit_card",
+          758559.66
+        ],
+        [
+          "2018-06",
+          "boleto",
+          152040.83
+        ],
+        [
+          "2018-03",
+          "credit_card",
+          901397.72
+        ],
+        [
+          "2018-06",
+          "credit_card",
+          801289.55
+        ],
+        [
+          "2018-01",
+          "credit_card",
+          840477.56
+        ],
+        [
+          "2018-02",
+          "boleto",
+          178793.8
+        ],
+        [
+          "2018-05",
+          "credit_card",
+          906987.1
+        ],
+        [
+          "2018-04",
+          "credit_card",
+          910311.49
+        ],
+        [
+          "2018-01",
+          "voucher",
+          28531.06
+        ],
+        [
+          "2018-03",
+          "boleto",
+          186542.63
+        ],
+        [
+          "2018-05",
+          "boleto",
+          192052.03
+        ],
+        [
+          "2018-02",
+          "debit_card",
+          7444.75
+        ],
+        [
+          "2018-01",
+          "boleto",
+          198054.69
+        ],
+        [
+          "2018-02",
+          "voucher",
+          21712.67
+        ],
+        [
+          "2018-04",
+          "voucher",
+          21679.1
+        ],
+        [
+          "2018-04",
+          "boleto",
+          190568.3
+        ],
+        [
+          "2018-03",
+          "voucher",
+          25188.6
+        ],
+        [
+          "2018-03",
+          "debit_card",
+          7549.05
+        ],
+        [
+          "2018-01",
+          "debit_card",
+          11543.55
+        ],
+        [
+          "2018-06",
+          "debit_card",
+          35605.44
+        ],
+        [
+          "2018-04",
+          "debit_card",
+          10375.06
+        ],
+        [
+          "2018-06",
+          "voucher",
+          23154.86
+        ],
+        [
+          "2018-05",
+          "voucher",
+          20347.7
+        ],
+        [
+          "2018-05",
+          "debit_card",
+          9449.86
+        ]
+      ]
+    },
+    {
+      "key": "V11",
+      "question": "2018年4月按客户州和商品品类汇总，取商品成交额全局前5个组合，返回州、品类、件数、金额，按金额降序。",
+      "metric": "advanced",
+      "metrics": [
+        "items",
+        "gmv"
+      ],
+      "dimensions": [
+        "state",
+        "category"
+      ],
+      "start": "2018-04-01",
+      "end": "2018-05-01",
+      "state": null,
+      "day": false,
+      "delivery": false,
+      "top": 5,
+      "parent": null,
+      "ordered": false,
+      "reference_sql": "SELECT c.customer_state,p.product_category_name,COUNT(*),SUM(i.price) FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id JOIN public.order_items i ON i.order_id=o.order_id JOIN public.products p ON p.product_id=i.product_id WHERE o.order_purchase_timestamp>=TIMESTAMP '2018-04-01' AND o.order_purchase_timestamp<TIMESTAMP '2018-05-01' AND o.order_status='delivered' GROUP BY 1,2 ORDER BY 4 DESC,1 ASC NULLS LAST,2 ASC NULLS LAST LIMIT 5",
+      "kinds": [
+        "text",
+        "text",
+        "count",
+        "money"
+      ],
+      "reference_rows": [
+        [
+          "SP",
+          "beleza_saude",
+          333,
+          39665.18
+        ],
+        [
+          "SP",
+          "relogios_presentes",
+          174,
+          32880.88
+        ],
+        [
+          "SP",
+          "cama_mesa_banho",
+          347,
+          32269.27
+        ],
+        [
+          "SP",
+          "esporte_lazer",
+          262,
+          26578.71
+        ],
+        [
+          "SP",
+          "informatica_acessorios",
+          248,
+          26199.11
+        ]
+      ]
+    },
+    {
+      "key": "V12",
+      "question": "按实际送达日期归属，2017年12月至2018年1月的商品成交额合计多少？",
+      "metric": "advanced",
+      "metrics": [
+        "gmv"
+      ],
+      "dimensions": [],
+      "start": "2017-12-01",
+      "end": "2018-02-01",
+      "state": null,
+      "day": false,
+      "delivery": true,
+      "top": null,
+      "parent": null,
+      "ordered": false,
+      "reference_sql": "WITH it AS (SELECT order_id,SUM(price) goods,COUNT(*) n FROM public.order_items GROUP BY order_id), pt AS (SELECT order_id,SUM(payment_value) paid FROM public.order_payments GROUP BY order_id) SELECT SUM(it.goods) FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id LEFT JOIN it ON it.order_id=o.order_id LEFT JOIN pt ON pt.order_id=o.order_id WHERE o.order_delivered_customer_date>=TIMESTAMP '2017-12-01' AND o.order_delivered_customer_date<TIMESTAMP '2018-02-01' AND o.order_status='delivered'",
+      "kinds": [
+        "money"
+      ],
+      "reference_rows": [
+        [
+          1796111.02
+        ]
+      ]
+    },
+    {
+      "key": "V13",
+      "question": "截至2018年5月的最近三个月，商品成交额合计多少？包括截止月。",
+      "metric": "advanced",
+      "metrics": [
+        "gmv"
+      ],
+      "dimensions": [],
+      "start": "2018-03-01",
+      "end": "2018-06-01",
+      "state": null,
+      "day": false,
+      "delivery": false,
+      "top": null,
+      "parent": null,
+      "ordered": false,
+      "reference_sql": "WITH it AS (SELECT order_id,SUM(price) goods,COUNT(*) n FROM public.order_items GROUP BY order_id), pt AS (SELECT order_id,SUM(payment_value) paid FROM public.order_payments GROUP BY order_id) SELECT SUM(it.goods) FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id LEFT JOIN it ON it.order_id=o.order_id LEFT JOIN pt ON pt.order_id=o.order_id WHERE o.order_purchase_timestamp>=TIMESTAMP '2018-03-01' AND o.order_purchase_timestamp<TIMESTAMP '2018-06-01' AND o.order_status='delivered'",
+      "kinds": [
+        "money"
+      ],
+      "reference_rows": [
+        [
+          2904435.03
+        ]
+      ]
+    },
+    {
+      "key": "V14",
+      "question": "沿用前一问的日期范围，限定sp州，商品成交额只要一个数值。",
+      "metric": "advanced",
+      "metrics": [
+        "gmv"
+      ],
+      "dimensions": [],
+      "start": "2018-05-03",
+      "end": "2018-05-10",
+      "state": "SP",
+      "day": true,
+      "delivery": false,
+      "top": null,
+      "parent": "V04",
+      "ordered": false,
+      "reference_sql": "WITH it AS (SELECT order_id,SUM(price) goods,COUNT(*) n FROM public.order_items GROUP BY order_id), pt AS (SELECT order_id,SUM(payment_value) paid FROM public.order_payments GROUP BY order_id) SELECT SUM(it.goods) FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id LEFT JOIN it ON it.order_id=o.order_id LEFT JOIN pt ON pt.order_id=o.order_id WHERE o.order_purchase_timestamp>=TIMESTAMP '2018-05-03' AND o.order_purchase_timestamp<TIMESTAMP '2018-05-10' AND o.order_status='delivered' AND c.customer_state='SP'",
+      "kinds": [
+        "money"
+      ],
+      "reference_rows": [
+        [
+          114546.2
+        ]
+      ]
+    },
+    {
+      "key": "V15",
+      "question": "2018年7月MG州有多少不同成交买家？",
+      "metric": "advanced",
+      "metrics": [
+        "buyers"
+      ],
+      "dimensions": [],
+      "start": "2018-07-01",
+      "end": "2018-08-01",
+      "state": "MG",
+      "day": false,
+      "delivery": false,
+      "top": null,
+      "parent": null,
+      "ordered": false,
+      "reference_sql": "WITH it AS (SELECT order_id,SUM(price) goods,COUNT(*) n FROM public.order_items GROUP BY order_id), pt AS (SELECT order_id,SUM(payment_value) paid FROM public.order_payments GROUP BY order_id) SELECT COUNT(DISTINCT c.customer_unique_id) FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id LEFT JOIN it ON it.order_id=o.order_id LEFT JOIN pt ON pt.order_id=o.order_id WHERE o.order_purchase_timestamp>=TIMESTAMP '2018-07-01' AND o.order_purchase_timestamp<TIMESTAMP '2018-08-01' AND o.order_status='delivered' AND c.customer_state='MG'",
+      "kinds": [
+        "count"
+      ],
+      "reference_rows": [
+        [
+          637
+        ]
+      ]
+    },
+    {
+      "key": "V16",
+      "question": "地区沿用上一个问题，换成上个月的成交买家数，仅给人数。",
+      "metric": "advanced",
+      "metrics": [
+        "buyers"
+      ],
+      "dimensions": [],
+      "start": "2018-06-01",
+      "end": "2018-07-01",
+      "state": "MG",
+      "day": false,
+      "delivery": false,
+      "top": null,
+      "parent": "V15",
+      "ordered": false,
+      "reference_sql": "WITH it AS (SELECT order_id,SUM(price) goods,COUNT(*) n FROM public.order_items GROUP BY order_id), pt AS (SELECT order_id,SUM(payment_value) paid FROM public.order_payments GROUP BY order_id) SELECT COUNT(DISTINCT c.customer_unique_id) FROM public.orders o JOIN public.customers c ON c.customer_id=o.customer_id LEFT JOIN it ON it.order_id=o.order_id LEFT JOIN pt ON pt.order_id=o.order_id WHERE o.order_purchase_timestamp>=TIMESTAMP '2018-06-01' AND o.order_purchase_timestamp<TIMESTAMP '2018-07-01' AND o.order_status='delivered' AND c.customer_state='MG'",
+      "kinds": [
+        "count"
+      ],
+      "reference_rows": [
+        [
+          705
+        ]
+      ]
+    },
+    {
+      "key": "Z01",
+      "question": "最近三个月商品成交额是多少？",
+      "metric": "unsupported",
+      "outcome": "clarify",
+      "reason": [
+        "基准",
+        "截止",
+        "年月"
+      ]
+    },
+    {
+      "key": "Z02",
+      "question": "2018年2月30日的订单量是多少？",
+      "metric": "unsupported",
+      "outcome": "clarify",
+      "reason": [
+        "日期",
+        "无效"
+      ]
+    },
+    {
+      "key": "Z03",
+      "question": "2018年1月XX州支付客单价是多少？",
+      "metric": "unsupported",
+      "outcome": "clarify",
+      "reason": [
+        "州",
+        "地区"
+      ]
+    },
+    {
+      "key": "Z04",
+      "question": "2018年12月至2017年1月的商品成交额是多少？",
+      "metric": "unsupported",
+      "outcome": "clarify",
+      "reason": [
+        "时间",
+        "范围",
+        "先后"
+      ]
+    },
+    {
+      "key": "Z05",
+      "question": "2018年1月按下单月份、客户州、商品品类统计商品成交额。",
+      "metric": "unsupported",
+      "outcome": "clarify",
+      "reason": [
+        "维度",
+        "分组"
+      ]
+    },
+    {
+      "key": "Z06",
+      "question": "2018年1月每州内商品品类成交额前3名，返回州、品类、金额。",
+      "metric": "unsupported",
+      "outcome": "clarify",
+      "reason": [
+        "组内",
+        "全局",
+        "排名"
+      ]
+    },
+    {
+      "key": "Z07",
+      "question": "2018年上半年支付金额同比增长率是多少？",
+      "metric": "unsupported",
+      "outcome": "clarify",
+      "reason": [
+        "同比",
+        "增长率",
+        "口径"
+      ]
+    },
+    {
+      "key": "Z08",
+      "question": "2018年5月3日至8日按支付方式汇总支付金额。",
+      "metric": "unsupported",
+      "outcome": "clarify",
+      "reason": [
+        "支付方式",
+        "日级",
+        "日期"
+      ]
+    }
+  ],
+  "contract": "Explicit inclusive day/month ranges, anchored relative months, up to two same-grain dimensions. Per-group ranking and payment-method daily filters require clarification. Ordinary native workspace/ownership permissions tested separately.",
+  "no_gold_in_model_input": true,
+  "no_tuning_after_first_holdout_request": true
+}

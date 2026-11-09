@@ -1,0 +1,45 @@
+{
+  "original_release": {
+    "version": "v21",
+    "port": 18818,
+    "live_checks": {
+      "diagnostics": 6,
+      "regression": 6,
+      "fresh": 10,
+      "promoted": 5
+    },
+    "tests": 529,
+    "historical_planner_inputs": 636,
+    "history": [
+      "P1",
+      "P2",
+      "P3",
+      "P4"
+    ],
+    "raw_rows": 451464,
+    "source_manifest": "ec3e36a69089f16a9f20dad7fd644d8ad9ac1cd4735f4eabf57af17f2372f3a0",
+    "package_sha256": "89e913d40ff6d4e9d7cae75a8fa9a457396e390256cd892a595e062bc2c0fa52"
+  },
+  "source_package": {
+    "files": 1043,
+    "package_sha256": "89e913d40ff6d4e9d7cae75a8fa9a457396e390256cd892a595e062bc2c0fa52",
+    "manifest": "ec3e36a69089f16a9f20dad7fd644d8ad9ac1cd4735f4eabf57af17f2372f3a0"
+  },
+  "raw_reference": {
+    "matched": 31,
+    "protocol": "71e15c2b3b532ad0b25cbf6146e21000edf21f073d847b36768d4e14899c1d2a"
+  },
+  "clean_deploy": {
+    "raw_rows": 451464,
+    "formulas": 81,
+    "standard_api_cases": 15,
+    "excel_reference_equal": true,
+    "reader_privileges": {
+      "default_readonly": "on",
+      "statement_timeout": "30s",
+      "write_denied_even_when_session_readonly_off": true
+    },
+    "repeated_seed_and_restart": true,
+    "records_preserved": 6
+  }
+}

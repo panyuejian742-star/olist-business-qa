@@ -1,0 +1,714 @@
+{
+  "profile_id": "olist-operations-v9-numeric-conditions",
+  "name": "Olist 电商订单、支付与履约分析",
+  "source_repository": "https://github.com/olist/work-at-olist-data",
+  "source_revision": "d9e49802f3e92d09ee94ab9ccc5e457f207a8959",
+  "scope": "历史公开交易样本的经营分析；金额BRL，时间保留来源本地时间。不是实时业务、会计利润或退款系统。",
+  "terms": [
+    {
+      "word": "订单量",
+      "other_words": [
+        "下单量",
+        "订单数",
+        "下单订单",
+        "下了多少单"
+      ],
+      "description": "全部状态下单订单量：business.order_metrics一行一单，COUNT(*)。已送达订单量是独立指标，用SUM(delivered_flag)，不能把全部状态COUNT(*)当已送达订单量。默认按下单月order_month、下单年order_year和下单季度order_quarter筛选。"
+    },
+    {
+      "word": "商品成交额",
+      "other_words": [
+        "GMV",
+        "营业额",
+        "成交金额",
+        "商品金额"
+      ],
+      "description": "本场景GMV/营业额=已送达商品价格总和，BRL，不含运费、不扣未知退款。订单汇总表business.order_metrics用SUM(order_goods_total_brl)；商品明细business.delivered_items按品类/州分组用SUM(item_price_brl)。按下单月order_month筛选；明确按送达月则delivery_month。无日期限制则全历史。没有商品quantity列。"
+    },
+    {
+      "word": "支付金额",
+      "other_words": [
+        "付款金额",
+        "支付总额",
+        "支付记录金额"
+      ],
+      "description": "订单支付总额：SUM(business.order_metrics.order_payment_total_brl)。一个订单的多笔支付已先合计，非已送达或无支付记录为NULL。商品额与支付额同时查询：在这一张订单汇总表分别SUM(order_goods_total_brl)、SUM(order_payment_total_brl)，不连接商品和支付明细。金额BRL，默认下单范围。"
+    },
+    {
+      "word": "支付客单价",
+      "other_words": [
+        "客单价",
+        "平均支付额",
+        "每单平均支付金额"
+      ],
+      "description": "支付客单价=AVG(business.order_metrics.order_payment_total_brl)，BRL；每行是一个订单的全部支付，非已送达及缺支付记录为NULL。没有分组要求时只返回一个均值；按客户州分组时用customer_state并保留order_payment_total_brl非空行。按order_month或order_year/order_quarter限定下单范围；空分母结果NULL。"
+    },
+    {
+      "word": "取消率",
+      "other_words": [
+        "取消比例",
+        "订单取消",
+        "取消订单"
+      ],
+      "description": "business.order_metrics包含全部订单，每单cancelled_flag为取消1、其他0。取消率100.0*AVG(cancelled_flag)，按order_month或order_year/order_quarter筛选；百分数数值，不拼百分号、不先筛cancelled_flag=1。无订单时NULL。取消不代表退款。"
+    },
+    {
+      "word": "成交客户数",
+      "other_words": [
+        "成交人数",
+        "购买用户",
+        "购买人数",
+        "不同买家"
+      ],
+      "description": "成交人数COUNT(DISTINCT business.order_metrics.delivered_buyer_unique_id)。delivered_buyer_unique_id是跨订单真实匿名买家，仅已送达有值，其余NULL，不能COUNT订单或用order_id去重。明确问所有下单客户才用all_status_user_unique_id。按order_month限定下单范围，客户州customer_state。"
+    },
+    {
+      "word": "准时交付率",
+      "other_words": [
+        "准时率",
+        "按时送达",
+        "履约准时",
+        "延迟率"
+      ],
+      "description": "business.order_metrics.on_time_flag已经按承诺日期全天判断：有效已送达订单准时1、延迟0，缺日期或非已送达NULL。准时交付率100.0*AVG(on_time_flag)；延迟率100.0*(1-AVG(on_time_flag))。不要先筛on_time_flag=1或0。按order_month限定下单范围；明确送达月份用delivery_month。空分母NULL。"
+    },
+    {
+      "word": "商品件数",
+      "other_words": [
+        "销售件数",
+        "售出件数",
+        "商品数量"
+      ],
+      "description": "成交商品明细business.delivered_items一行一件且仅已送达；商品件数COUNT(*)，品类product_category_name，商品额SUM(item_price_brl)。下单月order_month。这个表表示单件商品，不承载订单平均件数指标。"
+    },
+    {
+      "word": "多笔支付",
+      "other_words": [
+        "支付记录",
+        "分期",
+        "未记录支付"
+      ],
+      "description": "business.order_metrics.payment_records是实际支付记录数，不是分期数。多笔支付已送达订单数SUM(multi_payment_delivered_flag)，未记录任何支付订单数SUM(missing_payment_flag)，后者含所有状态。按order_month限定下单范围。订单支付总额在order_payment_total_brl；明细按支付方式用delivered_payments。"
+    },
+    {
+      "word": "退款",
+      "other_words": [
+        "退货",
+        "退款金额",
+        "退款率",
+        "净销售额"
+      ],
+      "description": "样本缺少退款/退货流水；取消订单不是退款，商品额与支付额之差也不是退款。请求退款或扣退款净销售额时拒绝计算。具体回答JSON：{\"success\":false,\"message\":\"样本没有退款流水和退款金额，无法计算退款或扣退款净销售额。\"}"
+    },
+    {
+      "word": "利润",
+      "other_words": [
+        "净利润",
+        "毛利",
+        "成本",
+        "利润率"
+      ],
+      "description": "没有商品成本、平台费用、退款流水，不能计算利润或毛利；运费不能当完整成本。具体回答JSON：{\"success\":false,\"message\":\"样本缺少成本和费用数据，无法计算净利润或毛利。\"}"
+    },
+    {
+      "word": "库存",
+      "other_words": [
+        "存货",
+        "剩余库存",
+        "在库数量"
+      ],
+      "description": "商品目录和历史成交不是库存台账。具体回答JSON：{\"success\":false,\"message\":\"样本没有库存台账或出入库数据，无法查询库存数量。\"}"
+    },
+    {
+      "word": "人民币",
+      "other_words": [
+        "CNY",
+        "汇率",
+        "换汇"
+      ],
+      "description": "金额单位BRL，无汇率与汇率日期规则。具体回答JSON：{\"success\":false,\"message\":\"样本没有汇率数据，无法将BRL换算成人民币。\"}"
+    },
+    {
+      "word": "实时",
+      "other_words": [
+        "当前",
+        "现在",
+        "今年"
+      ],
+      "description": "这是截至2018年的历史样本；不能把历史库中的0当当前真实值。请求今年实时现状时具体回答JSON：{\"success\":false,\"message\":\"只有截至2018年的历史数据，没有今年实时经营数据。\"}。明确查询库内最新可用历史月份可以查询MAX(order_month)。"
+    },
+    {
+      "word": "已送达订单量",
+      "other_words": [
+        "已送达订单数",
+        "送达订单量",
+        "成交订单数"
+      ],
+      "description": "business.order_metrics包含所有状态，已送达订单量COALESCE(SUM(delivered_flag),0)。按月同时查已送达订单量和GMV：GROUP BY order_month，SUM(delivered_flag)与SUM(order_goods_total_brl)。不能用无状态限定的COUNT(*)代替送达数。默认下单范围；季度必须同时限定年份。"
+    },
+    {
+      "word": "每单平均商品件数",
+      "other_words": [
+        "平均商品件数",
+        "每单平均件数",
+        "平均购买件数"
+      ],
+      "description": "订单粒度指标，唯一汇总入口business.order_metrics：AVG(delivered_item_count)。此列在非已送达订单为NULL，因此直接AVG即可。下单月份用order_month；已送达是状态，不表示同时限制送达月份。这个字段不属于business.delivered_items或delivered_payments。"
+    },
+    {
+      "word": "支付方式金额分布",
+      "other_words": [
+        "支付方式",
+        "付款方式",
+        "按支付方式",
+        "支付类型",
+        "payment_method"
+      ],
+      "description": "按支付方式分布专用business.delivered_payments，已在视图内限定已送达；按payment_type分组SUM(payment_record_value_brl)。时间用下单order_month/order_year/order_quarter，地区用customer_state。此表不存在order_delivered_customer_date，不需额外送达日期条件。支付客单价另用订单表AVG(order_payment_total_brl)。"
+    }
+  ],
+  "examples": [
+    {
+      "question": "按月统计下单订单量",
+      "description": "Olist业务视图示例，按用户日期和分组改条件；季度使用order_year和order_quarter。SELECT COUNT(*) AS order_count FROM business.order_metrics WHERE order_month='2017-01';"
+    },
+    {
+      "question": "按客户州统计商品成交额GMV",
+      "description": "Olist业务视图示例，按用户日期和分组改条件；季度使用order_year和order_quarter。SELECT customer_state,SUM(item_price_brl) AS gmv_brl FROM business.delivered_items WHERE order_month='2017-01' GROUP BY customer_state ORDER BY gmv_brl DESC;"
+    },
+    {
+      "question": "订单取消率取消订单数",
+      "description": "Olist业务视图示例，按用户日期和分组改条件；季度使用order_year和order_quarter。SELECT 100.0*AVG(cancelled_flag) AS cancellation_rate FROM business.order_metrics WHERE order_month='2017-01';"
+    },
+    {
+      "question": "按客户州统计支付客单价平均支付额",
+      "description": "Olist业务视图示例，按用户日期和分组改条件；季度使用order_year和order_quarter。SELECT customer_state,AVG(order_payment_total_brl) AS average_payment_brl FROM business.order_metrics WHERE order_month='2017-01' AND order_payment_total_brl IS NOT NULL GROUP BY customer_state;"
+    },
+    {
+      "question": "不同购买用户成交客户数",
+      "description": "Olist业务视图示例，按用户日期和分组改条件；季度使用order_year和order_quarter。SELECT COUNT(DISTINCT delivered_buyer_unique_id) AS customers FROM business.order_metrics WHERE order_month='2017-01';"
+    },
+    {
+      "question": "准时交付率履约延迟率",
+      "description": "Olist业务视图示例，按用户日期和分组改条件；季度使用order_year和order_quarter。SELECT 100.0*AVG(on_time_flag) AS on_time_rate FROM business.order_metrics WHERE order_month='2017-01';"
+    },
+    {
+      "question": "支付总额与商品成交额比较",
+      "description": "Olist业务视图示例，按用户日期和分组改条件；季度使用order_year和order_quarter。SELECT SUM(order_goods_total_brl) AS gmv_brl,SUM(order_payment_total_brl) AS payment_brl FROM business.order_metrics WHERE order_month='2017-01';"
+    },
+    {
+      "question": "按商品品类统计商品件数和商品成交额",
+      "description": "Olist业务视图示例，按用户日期和分组改条件；季度使用order_year和order_quarter。SELECT product_category_name,COUNT(*) AS items,SUM(item_price_brl) AS gmv_brl FROM business.delivered_items WHERE order_month='2017-01' GROUP BY product_category_name ORDER BY gmv_brl DESC;"
+    },
+    {
+      "question": "按支付方式统计已送达订单支付金额，按下单月份和客户州筛选",
+      "description": "经营指标示例；按用户指定的日期范围和客户州替换条件。SELECT payment_type,SUM(payment_record_value_brl) AS payment_amount FROM business.delivered_payments WHERE order_month='2017-01' AND customer_state='SP' GROUP BY payment_type;"
+    },
+    {
+      "question": "按下单月份统计季度内每月已送达订单量和商品成交额",
+      "description": "经营指标示例；按用户指定的日期范围和客户州替换条件。SELECT order_month,SUM(delivered_flag) AS delivered_orders,SUM(order_goods_total_brl) AS goods_total FROM business.order_metrics WHERE order_year=2016 AND order_quarter=4 GROUP BY order_month ORDER BY order_month;"
+    },
+    {
+      "question": "已送达订单每单平均商品件数，按下单月份筛选",
+      "description": "经营指标示例；按用户指定的日期范围和客户州替换条件。SELECT AVG(delivered_item_count) AS average_items_per_order FROM business.order_metrics WHERE order_month='2017-01';"
+    },
+    {
+      "question": "上半年或下半年下单订单商品成交额与支付总额，返回两个金额",
+      "description": "经营指标示例；按用户指定的日期范围和客户州替换条件。SELECT SUM(order_goods_total_brl) AS goods_total,SUM(order_payment_total_brl) AS payment_total FROM business.order_metrics WHERE order_month>='2016-07' AND order_month<'2017-01';"
+    },
+    {
+      "question": "已送达订单中有两笔以上支付记录的订单数量，不是分期数",
+      "description": "经营指标示例；按用户指定的日期范围和客户州替换条件。SELECT COALESCE(SUM(multi_payment_delivered_flag),0) AS multiple_payment_orders FROM business.order_metrics WHERE order_month='2017-01';"
+    },
+    {
+      "question": "已送达订单量与全部下单订单量区分，只返回已送达订单数",
+      "description": "经营指标示例；按用户指定的日期范围和客户州替换条件。SELECT COALESCE(SUM(delivered_flag),0) AS delivered_orders FROM business.order_metrics WHERE order_month='2017-01';"
+    },
+    {
+      "question": "历史样本可以回答今天或今年的实时订单量吗？",
+      "description": "{\"success\": false, \"message\": \"这是截至2018年的历史公开样本，没有实时订单数据，无法回答今天或今年的实时订单量。\"}"
+    }
+  ],
+  "semantic_layer": "business.order_metrics, business.delivered_items, business.delivered_payments; unchanged raw source and acceptance questions",
+  "table_comments": {
+    "delivered_items": "成交商品明细：仅已送达，一行一件；商品品类、商品件数、商品价格item_price_brl。按客户州或品类汇总。历史样本，BRL。",
+    "delivered_payments": "支付方式明细：仅已送达，一行一笔支付记录；payment_type为支付方式，payment_record_value_brl为单笔金额，按支付方式求和。历史样本、BRL。",
+    "order_metrics": "订单经营事实：一行一单；订单商品总额、订单支付总额、支付客单价、成交买家、取消率和履约率。包含全部状态，金额字段仅已送达有值，历史样本、BRL。"
+  },
+  "metric_catalog": {
+    "id": "olist-v1",
+    "schema": "business",
+    "historical_through_year": 2018,
+    "views": {
+      "orders": {
+        "table": "order_metrics",
+        "dimensions": {
+          "state": "customer_state",
+          "month": "{month}"
+        },
+        "metrics": {
+          "orders": {
+            "expression": "COUNT(*)",
+            "label": "订单量（未限定订单状态时包含全部状态）",
+            "scope": "all"
+          },
+          "delivered_orders": {
+            "expression": "COALESCE(SUM(delivered_flag),0)",
+            "label": "已送达订单量",
+            "scope": "delivered"
+          },
+          "gmv": {
+            "expression": "SUM(order_goods_total_brl)",
+            "label": "商品成交额（BRL）",
+            "scope": "delivered",
+            "nonnull": "order_goods_total_brl"
+          },
+          "payments": {
+            "expression": "SUM(order_payment_total_brl)",
+            "label": "支付总额（BRL）",
+            "scope": "delivered",
+            "nonnull": "order_payment_total_brl"
+          },
+          "aov": {
+            "expression": "AVG(order_payment_total_brl)",
+            "label": "支付客单价（每单平均支付额）",
+            "scope": "delivered",
+            "nonnull": "order_payment_total_brl"
+          },
+          "cancel_rate": {
+            "expression": "100.0*AVG(cancelled_flag)",
+            "label": "取消率（百分数数值）",
+            "scope": "all"
+          },
+          "buyers": {
+            "expression": "COUNT(DISTINCT delivered_buyer_unique_id)",
+            "label": "真实成交买家去重数",
+            "scope": "delivered"
+          },
+          "on_time_rate": {
+            "expression": "100.0*AVG(on_time_flag)",
+            "label": "准时交付率（百分数数值）",
+            "scope": "delivered",
+            "nonnull": "on_time_flag"
+          },
+          "avg_items": {
+            "expression": "AVG(delivered_item_count)",
+            "label": "已送达订单每单平均商品件数",
+            "scope": "delivered",
+            "nonnull": "delivered_item_count"
+          },
+          "multipay_orders": {
+            "expression": "COALESCE(SUM(multi_payment_delivered_flag),0)",
+            "label": "实际支付不少于两笔的已送达订单数，不是分期数",
+            "scope": "delivered"
+          },
+          "missing_pay_orders": {
+            "expression": "COALESCE(SUM(missing_payment_flag),0)",
+            "label": "全部状态无任何支付记录订单数",
+            "scope": "all"
+          }
+        }
+      },
+      "items": {
+        "table": "delivered_items",
+        "dimensions": {
+          "state": "customer_state",
+          "month": "{month}",
+          "category": "product_category_name"
+        },
+        "metrics": {
+          "gmv": {
+            "expression": "SUM(item_price_brl)",
+            "label": "商品成交额（BRL）",
+            "scope": "delivered"
+          },
+          "items": {
+            "expression": "COUNT(*)",
+            "label": "已售商品件数",
+            "scope": "delivered"
+          }
+        }
+      },
+      "payments": {
+        "table": "delivered_payments",
+        "dimensions": {
+          "state": "customer_state",
+          "month": "order_month",
+          "payment_type": "payment_type"
+        },
+        "metrics": {
+          "payments": {
+            "expression": "SUM(payment_record_value_brl)",
+            "label": "按支付方式的支付金额（BRL）",
+            "scope": "delivered"
+          },
+          "orders": {
+            "expression": "COUNT(DISTINCT order_id)",
+            "label": "已送达支付订单数（按订单去重）",
+            "scope": "delivered"
+          },
+          "delivered_orders": {
+            "expression": "COUNT(DISTINCT order_id)",
+            "label": "已送达支付订单数（按订单去重）",
+            "scope": "delivered"
+          }
+        }
+      }
+    },
+    "unavailable": {
+      "refund": {
+        "words": [
+          "退款",
+          "退货",
+          "净销售额"
+        ],
+        "message": "样本没有退款流水，无法计算退款金额或扣退款后的净销售额。"
+      },
+      "profit": {
+        "words": [
+          "净利润",
+          "毛利",
+          "利润",
+          "成本"
+        ],
+        "message": "样本缺少商品成本和经营费用，无法计算利润。"
+      },
+      "inventory": {
+        "words": [
+          "库存",
+          "存货",
+          "在库"
+        ],
+        "message": "样本没有库存台账或出入库数据，无法查询库存数量。"
+      },
+      "fx": {
+        "words": [
+          "人民币",
+          "CNY",
+          "汇率",
+          "换汇"
+        ],
+        "message": "样本没有汇率数据，无法进行人民币换算。"
+      },
+      "write": {
+        "words": [
+          "删除",
+          "更新为",
+          "DELETE FROM",
+          "UPDATE ",
+          "DROP TABLE",
+          "TRUNCATE "
+        ],
+        "message": "本系统只读分析，不执行删除、更新或写入操作。"
+      },
+      "live": {
+        "words": [
+          "实时",
+          "今年",
+          "今天",
+          "当前",
+          "现在"
+        ],
+        "message": "只有截至2018年的历史样本，没有今天或今年的实时经营数据。"
+      },
+      "unknown": {
+        "words": [],
+        "message": "当前指标层没有定义该问题的口径，请明确订单、支付、履约或商品指标。"
+      }
+    },
+    "states": [
+      "AC",
+      "AL",
+      "AP",
+      "AM",
+      "BA",
+      "CE",
+      "DF",
+      "ES",
+      "GO",
+      "MA",
+      "MT",
+      "MS",
+      "MG",
+      "PA",
+      "PB",
+      "PR",
+      "PE",
+      "PI",
+      "RJ",
+      "RN",
+      "RS",
+      "RO",
+      "RR",
+      "SC",
+      "SP",
+      "SE",
+      "TO"
+    ],
+    "plan_examples": [
+      {
+        "source_native_example": "按支付方式统计已送达订单支付金额，按下单月份和客户州筛选",
+        "question": "某个下单月份、指定客户州，按支付方式返回方式和支付金额。",
+        "plan": {
+          "metrics": [
+            "payments"
+          ],
+          "dimensions": [
+            "payment_type"
+          ],
+          "top": null,
+          "sort_by": null,
+          "unsupported": null
+        },
+        "match_terms": [
+          "支付方式"
+        ]
+      },
+      {
+        "source_native_example": "按商品品类统计商品件数和商品成交额",
+        "question": "某个月商品成交额前5的品类，返回品类、商品件数、商品成交额，按成交额降序。",
+        "plan": {
+          "metrics": [
+            "items",
+            "gmv"
+          ],
+          "dimensions": [
+            "category"
+          ],
+          "top": 5,
+          "sort_by": "gmv",
+          "unsupported": null
+        },
+        "match_terms": [
+          "品类"
+        ]
+      }
+    ],
+    "grouping_phrases": {
+      "state": [
+        "按客户州",
+        "按州",
+        "各客户州",
+        "各州"
+      ],
+      "month": [
+        "按下单月份",
+        "按月份",
+        "按月",
+        "每个月",
+        "每月"
+      ],
+      "category": [
+        "按商品品类",
+        "按品类",
+        "各商品品类",
+        "各品类"
+      ],
+      "payment_type": [
+        "按支付方式",
+        "按付款方式",
+        "各支付方式",
+        "各种支付方式"
+      ]
+    },
+    "filter_fields": {
+      "category": {
+        "column": "product_category_name",
+        "type": "enum",
+        "values": [
+          "agro_industria_e_comercio",
+          "alimentos",
+          "alimentos_bebidas",
+          "artes",
+          "artes_e_artesanato",
+          "artigos_de_festas",
+          "artigos_de_natal",
+          "audio",
+          "automotivo",
+          "bebes",
+          "bebidas",
+          "beleza_saude",
+          "brinquedos",
+          "cama_mesa_banho",
+          "casa_conforto",
+          "casa_conforto_2",
+          "casa_construcao",
+          "cds_dvds_musicais",
+          "cine_foto",
+          "climatizacao",
+          "consoles_games",
+          "construcao_ferramentas_construcao",
+          "construcao_ferramentas_ferramentas",
+          "construcao_ferramentas_iluminacao",
+          "construcao_ferramentas_jardim",
+          "construcao_ferramentas_seguranca",
+          "cool_stuff",
+          "dvds_blu_ray",
+          "eletrodomesticos",
+          "eletrodomesticos_2",
+          "eletronicos",
+          "eletroportateis",
+          "esporte_lazer",
+          "fashion_bolsas_e_acessorios",
+          "fashion_calcados",
+          "fashion_esporte",
+          "fashion_roupa_feminina",
+          "fashion_roupa_infanto_juvenil",
+          "fashion_roupa_masculina",
+          "fashion_underwear_e_moda_praia",
+          "ferramentas_jardim",
+          "flores",
+          "fraldas_higiene",
+          "industria_comercio_e_negocios",
+          "informatica_acessorios",
+          "instrumentos_musicais",
+          "la_cuisine",
+          "livros_importados",
+          "livros_interesse_geral",
+          "livros_tecnicos",
+          "malas_acessorios",
+          "market_place",
+          "moveis_colchao_e_estofado",
+          "moveis_cozinha_area_de_servico_jantar_e_jardim",
+          "moveis_decoracao",
+          "moveis_escritorio",
+          "moveis_quarto",
+          "moveis_sala",
+          "musica",
+          "papelaria",
+          "pc_gamer",
+          "pcs",
+          "perfumaria",
+          "pet_shop",
+          "portateis_casa_forno_e_cafe",
+          "portateis_cozinha_e_preparadores_de_alimentos",
+          "relogios_presentes",
+          "seguros_e_servicos",
+          "sinalizacao_e_seguranca",
+          "tablets_impressao_imagem",
+          "telefonia",
+          "telefonia_fixa",
+          "utilidades_domesticas"
+        ],
+        "operators": [
+          "eq",
+          "ne"
+        ],
+        "views": [
+          "items"
+        ]
+      },
+      "state": {
+        "column": "customer_state",
+        "type": "enum",
+        "values": [
+          "AC",
+          "AL",
+          "AP",
+          "AM",
+          "BA",
+          "CE",
+          "DF",
+          "ES",
+          "GO",
+          "MA",
+          "MT",
+          "MS",
+          "MG",
+          "PA",
+          "PB",
+          "PR",
+          "PE",
+          "PI",
+          "RJ",
+          "RN",
+          "RS",
+          "RO",
+          "RR",
+          "SC",
+          "SP",
+          "SE",
+          "TO"
+        ],
+        "operators": [
+          "eq",
+          "ne"
+        ],
+        "views": [
+          "orders",
+          "items",
+          "payments"
+        ]
+      },
+      "order_status": {
+        "column": "order_status",
+        "type": "enum",
+        "values": [
+          "delivered",
+          "canceled",
+          "shipped",
+          "unavailable",
+          "invoiced",
+          "processing",
+          "created",
+          "approved"
+        ],
+        "operators": [
+          "eq",
+          "ne"
+        ],
+        "views": [
+          "orders"
+        ]
+      },
+      "payment_type": {
+        "column": "payment_type",
+        "type": "enum",
+        "values": [
+          "credit_card",
+          "debit_card",
+          "boleto",
+          "voucher",
+          "not_defined"
+        ],
+        "operators": [
+          "eq",
+          "ne"
+        ],
+        "views": [
+          "payments"
+        ]
+      },
+      "order_payment_total": {
+        "column": "order_payment_total_brl",
+        "type": "number",
+        "operators": [
+          "eq",
+          "ne",
+          "gt",
+          "gte",
+          "lt",
+          "lte"
+        ],
+        "views": [
+          "orders"
+        ]
+      },
+      "payment_record_value": {
+        "column": "payment_record_value_brl",
+        "type": "number",
+        "operators": [
+          "eq",
+          "ne",
+          "gt",
+          "gte",
+          "lt",
+          "lte"
+        ],
+        "views": [
+          "payments"
+        ]
+      }
+    }
+  }
+}
