@@ -17,8 +17,8 @@ from starlette.concurrency import run_in_threadpool
 from inference_gate import GenerationGate,QueueFull,QueueWaitTimeout,ClientGone
 
 MODEL_ID='Qwen2.5-7B-Instruct-local-nf4'
-MODEL_PATH=os.environ.get('SQLBOT_MODEL_PATH',r'D:\AIModels\Qwen2.5-7B-Instruct-ms')
-OUT=Path(os.environ.get('SQLBOT_VALIDATION_OUT', r'D:\AIProjects\outputs\SQLBot系统验收_20261023'))
+MODEL_PATH=os.environ.get('SQLBOT_MODEL_PATH',str(Path.home() / 'models' / 'Qwen2.5-7B-Instruct-ms'))
+OUT=Path(os.environ.get('SQLBOT_VALIDATION_OUT', str(Path.home() / '.olist-business-qa' / 'model')))
 config=dict(l.split('=',1) for l in Path(os.environ.get('SQLBOT_VALIDATION_ENV',ROOT.parent/'validation.env')).read_text().splitlines() if '=' in l)
 API_KEY=config['MODEL_API_KEY']
 gate=GenerationGate(max_pending=4,wait_seconds=90)

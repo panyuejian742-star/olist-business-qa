@@ -1,0 +1,103 @@
+{
+  "metric_catalog": {
+    "id": "factory-v1",
+    "kind": "fact-v1",
+    "schema": "production",
+    "table": "shift_facts",
+    "date": "work_date",
+    "coverage": [
+      "2022-01-01",
+      "2025-01-01"
+    ],
+    "dimensions": {
+      "month": {
+        "label": "月份",
+        "column": "work_month",
+        "aliases": [
+          "月",
+          "月份"
+        ]
+      },
+      "line": {
+        "label": "生产线",
+        "column": "line_code",
+        "aliases": [
+          "产线"
+        ],
+        "values": {
+          "A": [
+            "一线",
+            "甲线"
+          ],
+          "B": [
+            "二线",
+            "乙线"
+          ]
+        }
+      },
+      "shift": {
+        "label": "班次",
+        "column": "shift_no",
+        "range": [
+          1,
+          3
+        ],
+        "units": [
+          "班"
+        ]
+      }
+    },
+    "metrics": {
+      "output_qty": {
+        "label": "产量",
+        "aliases": [
+          "生产总量",
+          "总产量"
+        ],
+        "op": "sum",
+        "column": "units"
+      },
+      "good_qty": {
+        "label": "合格件数",
+        "aliases": [
+          "良品数"
+        ],
+        "op": "sum",
+        "column": "good_units"
+      },
+      "pass_rate": {
+        "label": "合格率",
+        "aliases": [
+          "良品率"
+        ],
+        "op": "percent",
+        "column": "good_units",
+        "denominator": "units"
+      },
+      "daily_qty": {
+        "label": "日均产量",
+        "aliases": [
+          "平均每天产量"
+        ],
+        "op": "per_day",
+        "column": "units"
+      },
+      "peak_qty": {
+        "label": "单班最高产量",
+        "op": "max",
+        "column": "units"
+      }
+    },
+    "unavailable": {
+      "expense": {
+        "words": [
+          "成本",
+          "利润",
+          "销售额",
+          "薪资"
+        ],
+        "message": "当前生产数据没有财务成本或收入字段。"
+      }
+    }
+  }
+}

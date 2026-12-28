@@ -1,0 +1,203 @@
+{
+  "metric_catalog": {
+    "id": "rides-v1",
+    "kind": "fact-v1",
+    "schema": "dispatch",
+    "table": "rides",
+    "date": "ride_date",
+    "coverage": [
+      "2019-03-01",
+      "2019-04-01"
+    ],
+    "dimensions": {
+      "day": {
+        "label": "日期",
+        "column": "day_code",
+        "aliases": [
+          "日",
+          "天",
+          "上车日期"
+        ]
+      },
+      "fleet": {
+        "label": "车色",
+        "column": "car_color",
+        "aliases": [
+          "车辆颜色",
+          "车身颜色"
+        ],
+        "values": {
+          "yellow": [
+            "黄色车",
+            "黄车",
+            "黄色出租车"
+          ],
+          "green": [
+            "绿色车",
+            "绿车",
+            "绿色出租车"
+          ]
+        }
+      },
+      "method": {
+        "label": "支付方式",
+        "column": "payment_code",
+        "aliases": [
+          "付款方式",
+          "支付渠道"
+        ],
+        "values": {
+          "credit card": [
+            "刷卡",
+            "信用卡"
+          ],
+          "cash": [
+            "现金",
+            "现金支付"
+          ],
+          "unknown": [
+            "支付未知",
+            "支付方式未知"
+          ]
+        }
+      },
+      "origin": {
+        "label": "上车区",
+        "column": "origin",
+        "aliases": [
+          "出发区",
+          "上车行政区"
+        ],
+        "values": {
+          "Manhattan": [
+            "曼哈顿"
+          ],
+          "Queens": [
+            "皇后区"
+          ],
+          "Bronx": [
+            "布朗克斯"
+          ],
+          "Brooklyn": [
+            "布鲁克林"
+          ],
+          "unknown": [
+            "上车区未知",
+            "出发区未知"
+          ]
+        }
+      }
+    },
+    "metrics": {
+      "trips": {
+        "label": "行程数",
+        "op": "count",
+        "column": "ride_date",
+        "aliases": [
+          "订单数",
+          "行程量",
+          "出车次数"
+        ]
+      },
+      "total": {
+        "label": "账单总额",
+        "op": "sum",
+        "column": "billed",
+        "aliases": [
+          "账单金额合计",
+          "账单总金额"
+        ]
+      },
+      "fare": {
+        "label": "车费合计",
+        "op": "sum",
+        "column": "meter",
+        "aliases": [
+          "基础车费合计",
+          "车费总额"
+        ]
+      },
+      "tips": {
+        "label": "记录小费合计",
+        "op": "sum",
+        "column": "tip",
+        "aliases": [
+          "小费合计",
+          "小费总额"
+        ]
+      },
+      "miles": {
+        "label": "总里程",
+        "op": "sum",
+        "column": "distance",
+        "aliases": [
+          "行驶里程合计"
+        ]
+      },
+      "average": {
+        "label": "平均每单金额",
+        "op": "avg",
+        "column": "billed",
+        "aliases": [
+          "单均账单金额",
+          "平均账单金额"
+        ]
+      },
+      "high": {
+        "label": "单笔最高金额",
+        "op": "max",
+        "column": "billed",
+        "aliases": [
+          "最大单笔账单金额"
+        ]
+      },
+      "riders": {
+        "label": "乘客人次",
+        "op": "sum",
+        "column": "passengers",
+        "aliases": [
+          "乘客总人次"
+        ]
+      },
+      "days": {
+        "label": "有记录天数",
+        "op": "distinct",
+        "column": "ride_date",
+        "aliases": [
+          "有行程天数"
+        ]
+      }
+    },
+    "entity": {
+      "names": [
+        "行程",
+        "订单"
+      ],
+      "count": "trips"
+    },
+    "unavailable": {
+      "other": {
+        "words": [
+          "司机",
+          "净收入",
+          "利润",
+          "成本",
+          "实际小费",
+          "车牌",
+          "乘客姓名",
+          "手机号",
+          "上车点",
+          "到达区",
+          "下车区",
+          "下车时间",
+          "时长",
+          "车速",
+          "人均",
+          "每小时",
+          "实际收入"
+        ],
+        "message": "当前目录只包含上车日期及行程统计，缺少对应口径。"
+      }
+    }
+  }
+}

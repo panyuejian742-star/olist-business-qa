@@ -1,0 +1,263 @@
+{
+  "metric_catalog": {
+    "id": "steel-v1",
+    "kind": "fact-v1",
+    "schema": "mill",
+    "table": "power_samples",
+    "date": "sample_day",
+    "coverage": [
+      "2018-01-01",
+      "2019-01-01"
+    ],
+    "dimensions": {
+      "month": {
+        "label": "月份",
+        "column": "month_key",
+        "aliases": [
+          "月",
+          "年月"
+        ]
+      },
+      "day": {
+        "label": "日期",
+        "column": "sample_day",
+        "aliases": [
+          "日",
+          "天",
+          "采样日期"
+        ]
+      },
+      "hour": {
+        "label": "小时",
+        "column": "hour_key",
+        "aliases": [
+          "钟点",
+          "小时编号"
+        ],
+        "range": [
+          0,
+          23
+        ],
+        "units": [
+          "点",
+          "时"
+        ]
+      },
+      "weekday": {
+        "label": "星期",
+        "column": "weekday",
+        "aliases": [
+          "周几",
+          "星期几"
+        ],
+        "values": {
+          "Monday": [
+            "周一",
+            "星期一"
+          ],
+          "Tuesday": [
+            "周二",
+            "星期二"
+          ],
+          "Wednesday": [
+            "周三",
+            "星期三"
+          ],
+          "Thursday": [
+            "周四",
+            "星期四"
+          ],
+          "Friday": [
+            "周五",
+            "星期五"
+          ],
+          "Saturday": [
+            "周六",
+            "星期六"
+          ],
+          "Sunday": [
+            "周日",
+            "星期日",
+            "星期天"
+          ]
+        }
+      },
+      "day_type": {
+        "label": "日期类型",
+        "column": "day_type",
+        "aliases": [
+          "日类型",
+          "周类型"
+        ],
+        "values": {
+          "Weekday": [
+            "工作日",
+            "平日"
+          ],
+          "Weekend": [
+            "周末",
+            "双休日"
+          ]
+        }
+      },
+      "load_band": {
+        "column": "load_type",
+        "label": "负荷类型",
+        "aliases": [
+          "负荷等级",
+          "负载类型",
+          "负荷档位"
+        ],
+        "values": {
+          "Light_Load": [
+            "轻负荷",
+            "低负荷",
+            "轻载"
+          ],
+          "Medium_Load": [
+            "中负荷",
+            "中等负荷",
+            "中载"
+          ],
+          "Maximum_Load": [
+            "最大负荷",
+            "高负荷",
+            "重载"
+          ]
+        }
+      }
+    },
+    "metrics": {
+      "samples": {
+        "label": "采样记录数",
+        "column": "stamp",
+        "aliases": [
+          "记录数",
+          "采样次数",
+          "采样点数",
+          "电表记录数"
+        ],
+        "op": "count"
+      },
+      "days": {
+        "label": "有记录天数",
+        "column": "sample_day",
+        "aliases": [
+          "采样天数",
+          "有数据天数"
+        ],
+        "op": "distinct"
+      },
+      "kwh": {
+        "label": "总用电量",
+        "column": "usage_kwh",
+        "aliases": [
+          "用电量合计",
+          "累计用电量",
+          "总耗电量",
+          "耗电量合计"
+        ],
+        "op": "sum",
+        "units": [
+          "千瓦时",
+          "kWh"
+        ]
+      },
+      "mean_kwh": {
+        "label": "平均每次采样用电量",
+        "column": "usage_kwh",
+        "aliases": [
+          "平均每条记录用电量",
+          "平均采样电量",
+          "单次平均用电量"
+        ],
+        "op": "avg",
+        "units": [
+          "千瓦时",
+          "kWh"
+        ]
+      },
+      "peak": {
+        "label": "单次最大用电量",
+        "column": "usage_kwh",
+        "aliases": [
+          "最大采样电量",
+          "单次用电量峰值"
+        ],
+        "op": "max",
+        "units": [
+          "千瓦时",
+          "kWh"
+        ]
+      },
+      "lagging": {
+        "label": "滞后无功电量合计",
+        "column": "lag_kvarh",
+        "aliases": [
+          "滞后无功总量"
+        ],
+        "op": "sum",
+        "units": [
+          "千乏时",
+          "kvarh"
+        ]
+      },
+      "leading": {
+        "label": "超前无功电量合计",
+        "column": "lead_kvarh",
+        "aliases": [
+          "超前无功总量"
+        ],
+        "op": "sum",
+        "units": [
+          "千乏时",
+          "kvarh"
+        ]
+      },
+      "avg_lag": {
+        "label": "平均滞后功率因数",
+        "column": "lag_pf",
+        "aliases": [
+          "滞后功率因数均值"
+        ],
+        "op": "avg"
+      },
+      "avg_lead": {
+        "label": "平均超前功率因数",
+        "column": "lead_pf",
+        "aliases": [
+          "超前功率因数均值"
+        ],
+        "op": "avg"
+      }
+    },
+    "entity": {
+      "names": [
+        "采样记录",
+        "电表记录",
+        "采样点"
+      ],
+      "count": "samples"
+    },
+    "unavailable": {
+      "missing": {
+        "words": [
+          "电费",
+          "电价",
+          "产量",
+          "订单",
+          "班组",
+          "设备编号",
+          "停机",
+          "碳排放",
+          "电压",
+          "车间",
+          "吨钢",
+          "员工",
+          "姓名"
+        ],
+        "message": "当前工厂电表视图缺少该信息，请改用已登记的电量或功率因数指标。"
+      }
+    }
+  }
+}

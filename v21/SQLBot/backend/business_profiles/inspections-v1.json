@@ -1,0 +1,292 @@
+{
+  "metric_catalog": {
+    "id": "inspections-v1",
+    "kind": "fact-v1",
+    "schema": "oversight",
+    "table": "inspections",
+    "date": "inspected_day",
+    "coverage": [
+      "2022-01-01",
+      "2025-01-01"
+    ],
+    "dimensions": {
+      "year": {
+        "label": "年份",
+        "column": "inspected_year",
+        "aliases": [
+          "年",
+          "年度"
+        ]
+      },
+      "month": {
+        "label": "月份",
+        "column": "inspected_month",
+        "aliases": [
+          "月",
+          "年月"
+        ]
+      },
+      "day": {
+        "label": "日期",
+        "column": "inspected_day",
+        "aliases": [
+          "日",
+          "天",
+          "检查日期"
+        ]
+      },
+      "facility": {
+        "label": "场所类型",
+        "column": "venue",
+        "aliases": [
+          "场所类别",
+          "业态"
+        ],
+        "values": {
+          "Restaurant": [
+            "餐馆",
+            "餐厅"
+          ],
+          "Grocery Store": [
+            "食品杂货店",
+            "杂货店"
+          ],
+          "Bakery": [
+            "面包店",
+            "烘焙店"
+          ],
+          "School": [
+            "学校"
+          ],
+          "Hospital": [
+            "医院"
+          ],
+          "Catering": [
+            "餐饮配送"
+          ],
+          "Liquor": [
+            "酒类店"
+          ],
+          "[missing]": [
+            "场所未填"
+          ]
+        }
+      },
+      "risk_level": {
+        "label": "风险等级",
+        "column": "risk_code",
+        "aliases": [
+          "风险级别",
+          "风险档位"
+        ],
+        "values": {
+          "Risk 1 (High)": [
+            "高风险"
+          ],
+          "Risk 2 (Medium)": [
+            "中风险"
+          ],
+          "Risk 3 (Low)": [
+            "低风险"
+          ],
+          "All": [
+            "综合风险"
+          ],
+          "[missing]": [
+            "风险未填"
+          ]
+        }
+      },
+      "category": {
+        "label": "检查类型",
+        "column": "reason",
+        "aliases": [
+          "检查类别",
+          "检查项目"
+        ],
+        "values": {
+          "Canvass": [
+            "例行检查",
+            "常规检查"
+          ],
+          "Complaint": [
+            "投诉检查"
+          ],
+          "License": [
+            "许可检查"
+          ],
+          "Canvass Re-Inspection": [
+            "例行复查"
+          ],
+          "License Re-Inspection": [
+            "许可复查"
+          ],
+          "Complaint Re-Inspection": [
+            "投诉复查"
+          ],
+          "Non-Inspection": [
+            "未实施检查"
+          ],
+          "Consultation": [
+            "咨询"
+          ],
+          "Short Form Complaint": [
+            "简式投诉"
+          ]
+        }
+      },
+      "outcome": {
+        "label": "检查结果",
+        "column": "disposition",
+        "aliases": [
+          "检查结论",
+          "结果类型"
+        ],
+        "values": {
+          "Pass": [
+            "直接通过"
+          ],
+          "Pass w/ Conditions": [
+            "有条件通过"
+          ],
+          "Fail": [
+            "未通过"
+          ],
+          "Out of Business": [
+            "停业"
+          ],
+          "No Entry": [
+            "未能入场"
+          ],
+          "Not Ready": [
+            "未就绪"
+          ],
+          "Business Not Located": [
+            "未找到场所"
+          ]
+        }
+      }
+    },
+    "metrics": {
+      "records": {
+        "label": "检查单量",
+        "column": "inspection_id",
+        "aliases": [
+          "检查单数",
+          "检查记录数",
+          "记录总量",
+          "检查单总量",
+          "巡检单量"
+        ],
+        "op": "count"
+      },
+      "evaluated": {
+        "label": "可判定数",
+        "column": "evaluated_flag",
+        "aliases": [
+          "有结论记录数",
+          "有结论单量"
+        ],
+        "op": "sum"
+      },
+      "failures": {
+        "label": "失败数",
+        "column": "fail_flag",
+        "aliases": [
+          "失败单量",
+          "不合格单数"
+        ],
+        "op": "sum"
+      },
+      "passes": {
+        "label": "合格数",
+        "column": "pass_flag",
+        "aliases": [
+          "无条件合格数"
+        ],
+        "op": "sum"
+      },
+      "conditional": {
+        "label": "附条件合格数",
+        "column": "condition_flag",
+        "aliases": [
+          "有条件合格数"
+        ],
+        "op": "sum"
+      },
+      "fail_pct": {
+        "label": "失败率",
+        "column": "fail_flag",
+        "aliases": [
+          "不合格率"
+        ],
+        "op": "percent",
+        "denominator": "evaluated_flag"
+      },
+      "days_seen": {
+        "label": "有记录天数",
+        "column": "inspected_day",
+        "aliases": [
+          "记录天数"
+        ],
+        "op": "distinct"
+      },
+      "daily": {
+        "label": "日均检查单量",
+        "column": "unit_weight",
+        "aliases": [
+          "日均记录数"
+        ],
+        "op": "per_day"
+      }
+    },
+    "unavailable": {
+      "funds": {
+        "words": [
+          "罚款",
+          "整改费用",
+          "营收",
+          "金额",
+          "收费",
+          "处罚决定"
+        ],
+        "message": "公开检查字段没有罚款和收入数据。"
+      },
+      "identities": {
+        "words": [
+          "店名",
+          "检查员",
+          "地址",
+          "经纬度",
+          "门店数",
+          "检查人员",
+          "负责人",
+          "店铺数",
+          "独立商户",
+          "执照号"
+        ],
+        "message": "本数据源按检查编号统计，没有商户或检查员身份字段。"
+      },
+      "details": {
+        "words": [
+          "违规原因",
+          "违规条款",
+          "整改时长",
+          "小时",
+          "几点",
+          "耗时",
+          "温度"
+        ],
+        "message": "公开快照只包含日期、类别、风险和结果，无法还原时刻、用时或违规细节。"
+      }
+    },
+    "entity": {
+      "names": [
+        "检查单",
+        "巡检单",
+        "检查记录"
+      ],
+      "count": "records"
+    }
+  }
+}

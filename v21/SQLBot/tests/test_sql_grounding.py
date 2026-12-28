@@ -52,6 +52,83 @@ def test_missing_join_requires_explicit_cartesian_intent():
         g.validate_sql_grounding('SELECT o.id FROM orders o JOIN customers c',DDL,'sqlite')
 
 
+@pytest.fixture
+def sqlite_orders():
+    db = sqlite3.connect(':memory:')
+    try:
+        db.executescript(DDL + """
+            INSERT INTO orders VALUES (1,2,10),(2,1,20),(3,1,30);
+            INSERT INTO customers VALUES (1,'A','US'),(2,'B','BR'),(4,'C','US');
+            INSERT INTO refunds VALUES (1,2,10),(2,2,99);
+        """)
+        yield db
+    finally:
+        db.close()
+
+
+@pytest.mark.parametrize('sql,expected', [
+    ('SELECT ID,c.segment FROM "Orders" o NATURAL LEFT JOIN main.customers c ORDER BY id',
+     [(1,'A'), (2,'B'), (3,None)]),
+    # Two columns are common. Matching only id would also return order 2.
+    ('SELECT id,amount FROM orders NATURAL JOIN refunds', [(1,10)]),
+    ('SELECT id FROM orders NATURAL JOIN customers NATURAL JOIN refunds', [(1,)]),
+    ('WITH o AS (SELECT id FROM orders) SELECT id FROM o NATURAL JOIN customers ORDER BY id',
+     [(1,), (2,)]),
+    ('WITH o(id) AS (SELECT customer_id FROM orders) SELECT id FROM o NATURAL JOIN customers ORDER BY id',
+     [(1,), (1,), (2,)]),
+    ('WITH o AS (SELECT * FROM orders) SELECT id FROM o NATURAL JOIN customers ORDER BY id',
+     [(1,), (2,)]),
+    ('SELECT o.id FROM orders o NATURAL JOIN customers c JOIN refunds r ON r.order_id=o.id',
+     [(2,), (2,)]),
+    ('SELECT id FROM orders o NATURAL JOIN customers c JOIN (SELECT order_id FROM refunds) r ON r.order_id=o.id',
+     [(2,), (2,)]),
+    ('SELECT id FROM orders NATURAL JOIN customers JOIN refunds USING(id) ORDER BY id',
+     [(1,), (2,)]),
+])
+def test_natural_join_binds_only_shared_output_names(sqlite_orders, sql, expected):
+    assert sqlite_orders.execute(sql).fetchall() == expected
+    g.validate_sql_grounding(sql, DDL, 'sqlite')
+
+
+def test_implicit_keys_are_confined_to_the_validation_tree(monkeypatch, sqlite_orders):
+    sql = 'SELECT id FROM "Orders" NATURAL JOIN customers ORDER BY id'
+    catalog = g.catalog_from_schema(DDL, 'sqlite')
+    parsed = g.sqlglot.parse(sql, read='sqlite')
+    original = parsed[0].dump()
+    monkeypatch.setattr(g.sqlglot, 'parse', lambda *a, **kw: parsed)
+    g.validate_sql_grounding(sql, catalog, 'sqlite')
+    assert parsed[0].dump() == original
+    assert sqlite_orders.execute(sql).fetchall() == [(1,), (2,)]
+
+
+@pytest.mark.parametrize('sql', [
+    'SELECT id FROM orders NATURAL JOIN customers c JOIN refunds r ON r.order_id=orders.id',
+    'SELECT id FROM orders o JOIN customers c ON o.customer_id=c.id NATURAL JOIN refunds',
+    'SELECT amount FROM orders o NATURAL JOIN refunds r JOIN orders x ON x.id=o.id',
+    'SELECT id FROM orders NATURAL JOIN missing',
+    'SELECT missing FROM orders NATURAL JOIN customers',
+    'SELECT c.amount FROM orders NATURAL JOIN customers c',
+    'WITH orders AS (SELECT id FROM customers) SELECT amount FROM orders NATURAL JOIN customers',
+    'SELECT orders.id FROM orders NATURAL JOIN customers ON orders.id=customers.id',
+    'SELECT id FROM orders NATURAL JOIN customers USING(id)',
+])
+def test_natural_join_does_not_mask_invalid_bindings(sqlite_orders, sql):
+    with pytest.raises(sqlite3.OperationalError):
+        sqlite_orders.execute(sql)
+    with pytest.raises(g.SQLGroundingError):
+        g.validate_sql_grounding(sql, DDL, 'sqlite')
+
+
+def test_natural_join_without_common_columns_needs_explicit_cross(sqlite_orders):
+    ddl = DDL + 'CREATE TABLE flags(flag TEXT);'
+    sqlite_orders.executescript("CREATE TABLE flags(flag TEXT); INSERT INTO flags VALUES ('a'),('b');")
+    sql = 'SELECT COUNT(*) FROM orders NATURAL JOIN flags'
+    assert sqlite_orders.execute(sql).fetchone() == (6,)
+    with pytest.raises(g.SQLGroundingError, match='CROSS JOIN'):
+        g.validate_sql_grounding(sql, ddl, 'sqlite')
+    g.validate_sql_grounding('SELECT COUNT(*) FROM orders CROSS JOIN flags', ddl, 'sqlite')
+
+
 def test_case_sensitive_postgres_and_case_insensitive_sqlite():
     ddl='CREATE TABLE "People" ("Name" TEXT);'
     g.validate_sql_grounding('SELECT "Name" FROM "People"',ddl,'postgres')

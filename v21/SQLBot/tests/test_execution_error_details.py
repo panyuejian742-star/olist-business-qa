@@ -86,6 +86,38 @@ class ExecutionErrorDetailsTestCase(unittest.TestCase):
             ),
         )
 
+    def test_ai_log_keeps_all_message_panels_in_the_success_branch(self) -> None:
+        # The opening tag alone cannot catch a question or answer moved outside v-else.
+        from html.parser import HTMLParser
+
+        class Panels(HTMLParser):
+            def __init__(self):
+                super().__init__()
+                self.success_depth = 0
+                self.bindings = []
+
+            def handle_starttag(self, tag, attrs):
+                if tag == "div" and (self.success_depth or "v-else" in dict(attrs)):
+                    self.success_depth += 1
+                if tag == "sqlcomponent":
+                    self.bindings.append((dict(attrs).get(":sql"), self.success_depth > 0))
+
+            def handle_endtag(self, tag):
+                if tag == "div" and self.success_depth:
+                    self.success_depth -= 1
+
+        panels = Panels()
+        panels.feed(read_source(COMPONENT_DIR / "LogWithAi.vue"))
+        self.assertEqual(
+            panels.bindings,
+            [
+                ("systemRecord.content", True),
+                ("ele.content", True),
+                ("lastHumanRecord.content", True),
+                ("lastAiAfterHuman.content", True),
+            ],
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

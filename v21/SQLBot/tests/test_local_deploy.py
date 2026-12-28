@@ -75,7 +75,18 @@ def test_compose_uses_dynamic_ids_local_ports_and_only_private_placeholders(tmp_
     # The named log volume must remain writable; only host source mounts are
     # code and must be read-only. Check every bind and its expected count.
     binds=[m for m in service['volumes'] if not m.startswith(('pg:','data:','images:','logs:'))]
-    assert len(binds)==10 and all(m.endswith(':ro') for m in binds)
+    expected = {
+        "apps/db/db.py", "apps/db/sql_reliability.py", "apps/chat/task/llm.py",
+        "apps/db/metric_query.py", "apps/db/sql_grounding.py", "apps/db/fact_metrics.py",
+        "apps/db/spoken_scope.py", "templates/template.yaml", "templates/sql_examples/PostgreSQL.yaml",
+        "apps/db/sql_semantics.py", "apps/datasource/crud/datasource.py", "business_profiles/olist.json",
+    }
+    expected.update(f"business_profiles/{key}-v1.json" for key in (
+        "air crossings energy factory flights garment inspections library mobility recovery "
+        "rides road seismic service steel").split())
+    assert len(binds) == len(expected) == 27
+    assert all(m.endswith(':ro') for m in binds)
+    assert {m.split(":/opt/sqlbot/app/")[1][:-3] for m in binds} == expected
     assert 'sqlbot-review' not in json.dumps(value)
 
 

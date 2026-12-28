@@ -1,0 +1,646 @@
+{
+  "metric_catalog": {
+    "id": "library-v1",
+    "kind": "fact-v1",
+    "schema": "lending",
+    "table": "branch_months",
+    "date": "month_start",
+    "date_grain": "month",
+    "coverage": [
+      "2023-01-01",
+      "2025-01-01"
+    ],
+    "dimensions": {
+      "year": {
+        "label": "年份",
+        "column": "year_code",
+        "aliases": [
+          "年",
+          "年度"
+        ]
+      },
+      "month": {
+        "label": "月份",
+        "column": "month_code",
+        "aliases": [
+          "月",
+          "年月"
+        ]
+      },
+      "branch": {
+        "label": "分馆",
+        "column": "branch_name",
+        "aliases": [
+          "馆名",
+          "分馆名称",
+          "馆点"
+        ],
+        "values": {
+          "Albany Park": [
+            "Albany Park",
+            "奥尔巴尼公园分馆"
+          ],
+          "Altgeld": [
+            "Altgeld"
+          ],
+          "Archer Heights": [
+            "Archer Heights"
+          ],
+          "Austin": [
+            "Austin",
+            "奥斯汀分馆"
+          ],
+          "Austin-Irving": [
+            "Austin-Irving"
+          ],
+          "Avalon": [
+            "Avalon"
+          ],
+          "Back of the Yards": [
+            "Back of the Yards"
+          ],
+          "Beverly": [
+            "Beverly",
+            "贝弗利分馆"
+          ],
+          "Bezazian": [
+            "Bezazian"
+          ],
+          "Blackstone": [
+            "Blackstone"
+          ],
+          "Brainerd": [
+            "Brainerd"
+          ],
+          "Brighton Park": [
+            "Brighton Park",
+            "布赖顿公园分馆"
+          ],
+          "Bucktown-Wicker Park": [
+            "Bucktown-Wicker Park"
+          ],
+          "Budlong Woods": [
+            "Budlong Woods"
+          ],
+          "Canaryville": [
+            "Canaryville"
+          ],
+          "Chicago Bee": [
+            "Chicago Bee"
+          ],
+          "Chicago Lawn": [
+            "Chicago Lawn"
+          ],
+          "Chinatown": [
+            "Chinatown",
+            "唐人街分馆"
+          ],
+          "Clearing": [
+            "Clearing"
+          ],
+          "Coleman": [
+            "Coleman"
+          ],
+          "Daley, Richard J.- Bridgeport": [
+            "Daley, Richard J.- Bridgeport"
+          ],
+          "Daley, Richard M.- W Humboldt": [
+            "Daley, Richard M.- W Humboldt"
+          ],
+          "Douglass": [
+            "Douglass"
+          ],
+          "Dunning": [
+            "Dunning"
+          ],
+          "Edgebrook": [
+            "Edgebrook"
+          ],
+          "Edgewater": [
+            "Edgewater",
+            "埃奇沃特分馆"
+          ],
+          "Gage Park": [
+            "Gage Park"
+          ],
+          "Galewood-Mont Clare": [
+            "Galewood-Mont Clare"
+          ],
+          "Garfield Ridge": [
+            "Garfield Ridge"
+          ],
+          "Greater Grand Crossing": [
+            "Greater Grand Crossing"
+          ],
+          "Hall": [
+            "Hall"
+          ],
+          "Harold Washington Library Center": [
+            "Harold Washington Library Center",
+            "哈罗德华盛顿图书馆中心分馆"
+          ],
+          "Hegewisch": [
+            "Hegewisch"
+          ],
+          "Humboldt Park": [
+            "Humboldt Park"
+          ],
+          "Independence": [
+            "Independence"
+          ],
+          "Jefferson Park": [
+            "Jefferson Park"
+          ],
+          "Jeffery Manor": [
+            "Jeffery Manor"
+          ],
+          "Kelly": [
+            "Kelly"
+          ],
+          "King": [
+            "King",
+            "金分馆"
+          ],
+          "Legler Regional": [
+            "Legler Regional"
+          ],
+          "Lincoln Belmont": [
+            "Lincoln Belmont"
+          ],
+          "Lincoln Park": [
+            "Lincoln Park",
+            "林肯公园分馆"
+          ],
+          "Little Italy": [
+            "Little Italy",
+            "小意大利分馆"
+          ],
+          "Little Village": [
+            "Little Village"
+          ],
+          "Logan Square": [
+            "Logan Square",
+            "洛根广场分馆"
+          ],
+          "Lozano": [
+            "Lozano"
+          ],
+          "Manning": [
+            "Manning"
+          ],
+          "Mayfair": [
+            "Mayfair"
+          ],
+          "McKinley Park": [
+            "McKinley Park"
+          ],
+          "Merlo": [
+            "Merlo"
+          ],
+          "Mount Greenwood": [
+            "Mount Greenwood"
+          ],
+          "Near North": [
+            "Near North",
+            "近北分馆"
+          ],
+          "North Austin": [
+            "North Austin"
+          ],
+          "North Pulaski": [
+            "North Pulaski"
+          ],
+          "Northtown": [
+            "Northtown"
+          ],
+          "Oriole Park": [
+            "Oriole Park"
+          ],
+          "Portage-Cragin": [
+            "Portage-Cragin"
+          ],
+          "Pullman": [
+            "Pullman"
+          ],
+          "Roden": [
+            "Roden"
+          ],
+          "Rogers Park": [
+            "Rogers Park",
+            "罗杰斯公园分馆"
+          ],
+          "Scottsdale": [
+            "Scottsdale"
+          ],
+          "Sherman Park": [
+            "Sherman Park",
+            "谢尔曼公园分馆"
+          ],
+          "South Chicago": [
+            "South Chicago",
+            "南芝加哥分馆"
+          ],
+          "South Shore": [
+            "South Shore"
+          ],
+          "Sulzer Regional Library": [
+            "Sulzer Regional Library"
+          ],
+          "Thurgood Marshall": [
+            "Thurgood Marshall"
+          ],
+          "Toman": [
+            "Toman"
+          ],
+          "Uptown": [
+            "Uptown",
+            "上城分馆"
+          ],
+          "Vodak-East Side": [
+            "Vodak-East Side"
+          ],
+          "Walker": [
+            "Walker"
+          ],
+          "Water Works": [
+            "Water Works"
+          ],
+          "West Belmont": [
+            "West Belmont"
+          ],
+          "West Chicago Avenue": [
+            "West Chicago Avenue"
+          ],
+          "West Englewood": [
+            "West Englewood"
+          ],
+          "West Lawn": [
+            "West Lawn"
+          ],
+          "West Loop": [
+            "West Loop",
+            "西环分馆"
+          ],
+          "West Pullman": [
+            "West Pullman"
+          ],
+          "West Town": [
+            "West Town",
+            "西镇分馆"
+          ],
+          "Whitney M. Young, Jr.": [
+            "Whitney M. Young, Jr."
+          ],
+          "Woodson Regional Library": [
+            "Woodson Regional Library"
+          ],
+          "Wrightwood-Ashburn": [
+            "Wrightwood-Ashburn"
+          ]
+        }
+      },
+      "zip_code": {
+        "label": "邮编",
+        "column": "zip_code",
+        "aliases": [
+          "邮政编码",
+          "邮区"
+        ],
+        "values": {
+          "60605": [
+            "邮编60605",
+            "邮区60605"
+          ],
+          "60607": [
+            "邮编60607",
+            "邮区60607"
+          ],
+          "60608": [
+            "邮编60608",
+            "邮区60608"
+          ],
+          "60609": [
+            "邮编60609",
+            "邮区60609"
+          ],
+          "60610": [
+            "邮编60610",
+            "邮区60610"
+          ],
+          "60611": [
+            "邮编60611",
+            "邮区60611"
+          ],
+          "60612": [
+            "邮编60612",
+            "邮区60612"
+          ],
+          "60613": [
+            "邮编60613",
+            "邮区60613"
+          ],
+          "60614": [
+            "邮编60614",
+            "邮区60614"
+          ],
+          "60615": [
+            "邮编60615",
+            "邮区60615"
+          ],
+          "60616": [
+            "邮编60616",
+            "邮区60616"
+          ],
+          "60617": [
+            "邮编60617",
+            "邮区60617"
+          ],
+          "60618": [
+            "邮编60618",
+            "邮区60618"
+          ],
+          "60619": [
+            "邮编60619",
+            "邮区60619"
+          ],
+          "60620": [
+            "邮编60620",
+            "邮区60620"
+          ],
+          "60621": [
+            "邮编60621",
+            "邮区60621"
+          ],
+          "60622": [
+            "邮编60622",
+            "邮区60622"
+          ],
+          "60623": [
+            "邮编60623",
+            "邮区60623"
+          ],
+          "60624": [
+            "邮编60624",
+            "邮区60624"
+          ],
+          "60625": [
+            "邮编60625",
+            "邮区60625"
+          ],
+          "60626": [
+            "邮编60626",
+            "邮区60626"
+          ],
+          "60628": [
+            "邮编60628",
+            "邮区60628"
+          ],
+          "60629": [
+            "邮编60629",
+            "邮区60629"
+          ],
+          "60630": [
+            "邮编60630",
+            "邮区60630"
+          ],
+          "60631": [
+            "邮编60631",
+            "邮区60631"
+          ],
+          "60632": [
+            "邮编60632",
+            "邮区60632"
+          ],
+          "60633": [
+            "邮编60633",
+            "邮区60633"
+          ],
+          "60634": [
+            "邮编60634",
+            "邮区60634"
+          ],
+          "60636": [
+            "邮编60636",
+            "邮区60636"
+          ],
+          "60637": [
+            "邮编60637",
+            "邮区60637"
+          ],
+          "60638": [
+            "邮编60638",
+            "邮区60638"
+          ],
+          "60639": [
+            "邮编60639",
+            "邮区60639"
+          ],
+          "60640": [
+            "邮编60640",
+            "邮区60640"
+          ],
+          "60641": [
+            "邮编60641",
+            "邮区60641"
+          ],
+          "60643": [
+            "邮编60643",
+            "邮区60643"
+          ],
+          "60644": [
+            "邮编60644",
+            "邮区60644"
+          ],
+          "60645": [
+            "邮编60645",
+            "邮区60645"
+          ],
+          "60646": [
+            "邮编60646",
+            "邮区60646"
+          ],
+          "60647": [
+            "邮编60647",
+            "邮区60647"
+          ],
+          "60649": [
+            "邮编60649",
+            "邮区60649"
+          ],
+          "60651": [
+            "邮编60651",
+            "邮区60651"
+          ],
+          "60652": [
+            "邮编60652",
+            "邮区60652"
+          ],
+          "60655": [
+            "邮编60655",
+            "邮区60655"
+          ],
+          "60656": [
+            "邮编60656",
+            "邮区60656"
+          ],
+          "60657": [
+            "邮编60657",
+            "邮区60657"
+          ],
+          "60659": [
+            "邮编60659",
+            "邮区60659"
+          ],
+          "60660": [
+            "邮编60660",
+            "邮区60660"
+          ],
+          "60707": [
+            "邮编60707",
+            "邮区60707"
+          ],
+          "60827": [
+            "邮编60827",
+            "邮区60827"
+          ]
+        }
+      },
+      "activity": {
+        "label": "流通状态",
+        "column": "activity",
+        "aliases": [
+          "活动状态"
+        ],
+        "values": {
+          "POSITIVE": [
+            "有流通",
+            "非零流通"
+          ],
+          "ZERO": [
+            "零流通",
+            "无流通"
+          ]
+        }
+      }
+    },
+    "metrics": {
+      "volume": {
+        "label": "总流通量",
+        "op": "sum",
+        "column": "circulation",
+        "aliases": [
+          "流通量",
+          "流通量合计",
+          "流通总量",
+          "流通总次数"
+        ]
+      },
+      "high": {
+        "label": "单馆单月最高流通量",
+        "op": "max",
+        "column": "circulation",
+        "aliases": [
+          "单馆月流通峰值",
+          "最高单馆月流通量"
+        ]
+      },
+      "low": {
+        "label": "单馆单月最低流通量",
+        "op": "min",
+        "column": "circulation",
+        "aliases": [
+          "单馆月流通低值",
+          "最低单馆月流通量"
+        ]
+      },
+      "average": {
+        "label": "单馆月均流通量",
+        "op": "avg",
+        "column": "circulation",
+        "aliases": [
+          "每条记录平均流通量",
+          "平均每馆月流通量"
+        ]
+      },
+      "reports": {
+        "label": "馆月记录数",
+        "op": "count",
+        "column": "branch_name",
+        "aliases": [
+          "馆月数",
+          "月报条数",
+          "记录条数"
+        ]
+      },
+      "zeros": {
+        "label": "零值记录数",
+        "op": "sum",
+        "column": "zero_flag",
+        "aliases": [
+          "零值月报数",
+          "零值馆月数"
+        ]
+      },
+      "libraries": {
+        "label": "分馆数",
+        "op": "distinct",
+        "column": "branch_name",
+        "aliases": [
+          "有记录分馆数",
+          "涉及分馆数"
+        ]
+      },
+      "districts": {
+        "label": "邮编数",
+        "op": "distinct",
+        "column": "zip_code",
+        "aliases": [
+          "涉及邮编数",
+          "邮区数"
+        ]
+      },
+      "months": {
+        "label": "有记录月数",
+        "op": "distinct",
+        "column": "month_start",
+        "aliases": [
+          "涉及月份数"
+        ]
+      }
+    },
+    "entity": {
+      "names": [
+        "馆月记录",
+        "分馆月报"
+      ],
+      "count": "reports"
+    },
+    "unavailable": {
+      "other": {
+        "words": [
+          "读者",
+          "到馆人次",
+          "访客",
+          "自动续借",
+          "续借量",
+          "下载",
+          "预约",
+          "馆藏",
+          "图书单价",
+          "借阅人数",
+          "借书证",
+          "开馆天数",
+          "闭馆",
+          "闭店",
+          "电子书",
+          "逾期",
+          "图书类别",
+          "书名",
+          "每日",
+          "逐日"
+        ],
+        "message": "只有实体分馆月度流通汇总，无法拆分交易类型、读者信息或推断开闭馆情况。"
+      }
+    }
+  }
+}

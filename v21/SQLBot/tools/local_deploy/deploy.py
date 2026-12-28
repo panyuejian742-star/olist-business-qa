@@ -18,8 +18,11 @@ IMAGE='dataease/sqlbot@sha256:1a573b42481b4cf95ac225ed9e93fbc6821d56f1ced859f779
 REVISION='d9e49802f3e92d09ee94ab9ccc5e457f207a8959'
 DATABASE='olist_business_validation'
 MOUNTS=['apps/db/db.py','apps/db/sql_reliability.py','apps/chat/task/llm.py','apps/db/metric_query.py',
-        'apps/db/sql_grounding.py','templates/template.yaml','templates/sql_examples/PostgreSQL.yaml',
+        'apps/db/sql_grounding.py','apps/db/fact_metrics.py','apps/db/spoken_scope.py',
+        'templates/template.yaml','templates/sql_examples/PostgreSQL.yaml',
         'apps/db/sql_semantics.py','apps/datasource/crud/datasource.py']
+# Explicitly include only versioned profiles, never arbitrary local files.
+MOUNTS += ['business_profiles/air-v1.json', 'business_profiles/crossings-v1.json', 'business_profiles/energy-v1.json', 'business_profiles/factory-v1.json', 'business_profiles/flights-v1.json', 'business_profiles/garment-v1.json', 'business_profiles/inspections-v1.json', 'business_profiles/library-v1.json', 'business_profiles/mobility-v1.json', 'business_profiles/recovery-v1.json', 'business_profiles/rides-v1.json', 'business_profiles/road-v1.json', 'business_profiles/seismic-v1.json', 'business_profiles/service-v1.json', 'business_profiles/steel-v1.json']
 sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
 load=lambda p:json.loads(p.read_text(encoding='utf-8-sig'))
 

@@ -8,7 +8,7 @@ import re
 import subprocess
 
 ROOT=Path(__file__).resolve().parent
-OUT=Path(os.environ.get('SQLBOT_DELIVERY_OUT',r'D:\AIProjects\outputs\SQLBot交付验收_20261025'))
+OUT=Path(os.environ.get('SQLBOT_DELIVERY_OUT',str(Path.home() / '.olist-business-qa' / 'eval')))
 VARIANT=os.environ.get('SQLBOT_DELIVERY_VARIANT','candidate1')
 RUN=OUT/VARIANT
 RUNTIME_PATHS=['backend/apps/chat/task/llm.py','backend/apps/db/db.py','backend/apps/datasource/crud/datasource.py',

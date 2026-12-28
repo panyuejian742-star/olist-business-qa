@@ -265,6 +265,7 @@
           },
           "payments": {
             "expression": "SUM(order_payment_total_brl)",
+            "export_name": "order_payment_total_brl",
             "label": "支付总额（BRL）",
             "scope": "delivered",
             "nonnull": "order_payment_total_brl"
@@ -274,6 +275,16 @@
             "label": "支付客单价（每单平均支付额）",
             "scope": "delivered",
             "nonnull": "order_payment_total_brl"
+          },
+          "cancelled_orders": {
+            "expression": "COALESCE(SUM(cancelled_flag),0)",
+            "label": "取消单量",
+            "scope": "all"
+          },
+          "late_orders": {
+            "expression": "COALESCE(SUM(CASE WHEN on_time_flag=0 THEN 1 ELSE 0 END),0)",
+            "label": "延误单量",
+            "scope": "delivered"
           },
           "cancel_rate": {
             "expression": "100.0*AVG(cancelled_flag)",
@@ -299,6 +310,7 @@
           },
           "multipay_orders": {
             "expression": "COALESCE(SUM(multi_payment_delivered_flag),0)",
+            "export_name": "multi_payment_orders",
             "label": "实际支付不少于两笔的已送达订单数，不是分期数",
             "scope": "delivered"
           },
@@ -306,6 +318,11 @@
             "expression": "COALESCE(SUM(missing_payment_flag),0)",
             "label": "全部状态无任何支付记录订单数",
             "scope": "all"
+          },
+          "items": {
+            "expression": "COALESCE(SUM(delivered_item_count), 0)",
+            "label": "已售商品件数",
+            "scope": "delivered"
           }
         }
       },
@@ -339,7 +356,13 @@
         "metrics": {
           "payments": {
             "expression": "SUM(payment_record_value_brl)",
+            "export_name": "payment_amount_brl",
             "label": "按支付方式的支付金额（BRL）",
+            "scope": "delivered"
+          },
+          "payment_records": {
+            "expression": "COUNT(*)",
+            "label": "支付记录笔数（已送达，一行一笔，不按订单去重）",
             "scope": "delivered"
           },
           "orders": {
@@ -678,6 +701,12 @@
         "views": [
           "payments"
         ]
+      },
+      "order_record_count": {
+        "column": "payment_records",
+        "type": "number",
+        "operators": ["gte"],
+        "views": ["orders"]
       },
       "order_payment_total": {
         "column": "order_payment_total_brl",

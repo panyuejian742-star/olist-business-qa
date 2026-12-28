@@ -1,0 +1,265 @@
+{
+  "metric_catalog": {
+    "id": "road-v1",
+    "kind": "fact-v1",
+    "schema": "highway",
+    "table": "hourly_counts",
+    "date": "traffic_day",
+    "coverage": [
+      "2012-10-02",
+      "2018-10-01"
+    ],
+    "dimensions": {
+      "year": {
+        "label": "年份",
+        "column": "year_key",
+        "aliases": [
+          "年",
+          "年度"
+        ]
+      },
+      "month": {
+        "label": "月份",
+        "column": "month_key",
+        "aliases": [
+          "月",
+          "年月"
+        ]
+      },
+      "day": {
+        "label": "日期",
+        "column": "traffic_day",
+        "aliases": [
+          "日",
+          "天",
+          "监测日期"
+        ]
+      },
+      "hour": {
+        "label": "小时",
+        "column": "hour_key",
+        "aliases": [
+          "钟点",
+          "小时编号"
+        ],
+        "range": [
+          0,
+          23
+        ],
+        "units": [
+          "点",
+          "时"
+        ]
+      },
+      "weather": {
+        "label": "天气类型",
+        "column": "weather",
+        "aliases": [
+          "天气",
+          "天气类别"
+        ],
+        "values": {
+          "Clear": [
+            "晴天",
+            "晴朗"
+          ],
+          "Clouds": [
+            "多云"
+          ],
+          "Rain": [
+            "雨天",
+            "降雨"
+          ],
+          "Snow": [
+            "雪天",
+            "降雪"
+          ],
+          "Mist": [
+            "薄雾"
+          ],
+          "Fog": [
+            "浓雾"
+          ],
+          "Haze": [
+            "霾"
+          ],
+          "Thunderstorm": [
+            "雷暴"
+          ],
+          "Drizzle": [
+            "毛毛雨"
+          ],
+          "Smoke": [
+            "烟雾"
+          ],
+          "Squall": [
+            "飑"
+          ],
+          "Mixed": [
+            "混合天气",
+            "多种天气"
+          ]
+        }
+      },
+      "weekday": {
+        "label": "星期",
+        "column": "weekday",
+        "aliases": [
+          "周几",
+          "星期几"
+        ],
+        "values": {
+          "Monday": [
+            "周一",
+            "星期一"
+          ],
+          "Tuesday": [
+            "周二",
+            "星期二"
+          ],
+          "Wednesday": [
+            "周三",
+            "星期三"
+          ],
+          "Thursday": [
+            "周四",
+            "星期四"
+          ],
+          "Friday": [
+            "周五",
+            "星期五"
+          ],
+          "Saturday": [
+            "周六",
+            "星期六"
+          ],
+          "Sunday": [
+            "周日",
+            "星期日",
+            "星期天"
+          ]
+        }
+      },
+      "day_type": {
+        "label": "日期类型",
+        "column": "day_type",
+        "aliases": [
+          "日型"
+        ],
+        "values": {
+          "Weekday": [
+            "周内",
+            "周一至周五"
+          ],
+          "Weekend": [
+            "周末",
+            "双休日"
+          ]
+        }
+      }
+    },
+    "metrics": {
+      "hours_seen": {
+        "label": "监测小时数",
+        "column": "stamp",
+        "aliases": [
+          "有记录小时数",
+          "记录数",
+          "小时记录数",
+          "监测记录数"
+        ],
+        "op": "count"
+      },
+      "days_seen": {
+        "label": "有记录天数",
+        "column": "traffic_day",
+        "aliases": [
+          "监测天数",
+          "记录天数",
+          "有数据天数"
+        ],
+        "op": "distinct"
+      },
+      "total": {
+        "label": "总车流量",
+        "column": "volume",
+        "aliases": [
+          "车流量合计",
+          "累计车流量",
+          "通行总车次",
+          "总通行量"
+        ],
+        "op": "sum"
+      },
+      "mean": {
+        "label": "平均小时车流量",
+        "column": "volume",
+        "aliases": [
+          "小时平均车流量",
+          "每小时平均车流量",
+          "平均车流量",
+          "小时车流量均值"
+        ],
+        "op": "avg"
+      },
+      "peak": {
+        "label": "最大小时车流量",
+        "column": "volume",
+        "aliases": [
+          "小时车流量峰值",
+          "最高小时车流量",
+          "车流量峰值"
+        ],
+        "op": "max"
+      },
+      "trough": {
+        "label": "最小小时车流量",
+        "column": "volume",
+        "aliases": [
+          "小时车流量最低值",
+          "最低小时车流量"
+        ],
+        "op": "min"
+      }
+    },
+    "entity": {
+      "names": [
+        "监测记录",
+        "车流记录",
+        "小时记录"
+      ],
+      "count": "hours_seen"
+    },
+    "unavailable": {
+      "missing": {
+        "words": [
+          "车速",
+          "时速",
+          "车牌",
+          "车主",
+          "姓名",
+          "车型",
+          "通行费",
+          "事故",
+          "拥堵时长",
+          "车道",
+          "东向",
+          "东行",
+          "去重车辆"
+        ],
+        "message": "单站西向流量不含车辆明细、车速、收费或事故等数据。"
+      },
+      "unused": {
+        "words": [
+          "温度",
+          "气温",
+          "降雨量",
+          "降雪量",
+          "能见度",
+          "节假日"
+        ],
+        "message": "当前小时统计表不提供这个字段。"
+      }
+    }
+  }
+}

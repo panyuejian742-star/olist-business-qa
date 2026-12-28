@@ -1,0 +1,10 @@
+{
+  "name": "olist-offline-regression",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.4"
+  }
+}

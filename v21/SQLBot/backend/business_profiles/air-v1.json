@@ -1,0 +1,274 @@
+{
+  "metric_catalog": {
+    "id": "air-v1",
+    "kind": "fact-v1",
+    "schema": "monitoring",
+    "table": "hourly_observations",
+    "date": "reading_day",
+    "coverage": [
+      "2013-03-01",
+      "2017-03-01"
+    ],
+    "dimensions": {
+      "year": {
+        "label": "年份",
+        "column": "sample_year",
+        "aliases": [
+          "年",
+          "年度"
+        ]
+      },
+      "month": {
+        "label": "月份",
+        "column": "sample_month",
+        "aliases": [
+          "月",
+          "年月"
+        ]
+      },
+      "day": {
+        "label": "日期",
+        "column": "reading_day",
+        "aliases": [
+          "日",
+          "天",
+          "观测日期"
+        ]
+      },
+      "hour": {
+        "label": "观测小时",
+        "column": "reading_hour",
+        "aliases": [
+          "小时",
+          "时段"
+        ],
+        "range": [
+          0,
+          23
+        ],
+        "units": [
+          "点",
+          "时"
+        ]
+      },
+      "station": {
+        "label": "监测站",
+        "column": "site_name",
+        "aliases": [
+          "站点",
+          "监测站点",
+          "站名"
+        ],
+        "values": {
+          "Aotizhongxin": [
+            "奥体中心"
+          ],
+          "Changping": [
+            "昌平"
+          ],
+          "Dingling": [
+            "定陵"
+          ],
+          "Dongsi": [
+            "东四"
+          ],
+          "Guanyuan": [
+            "官园"
+          ],
+          "Gucheng": [
+            "古城"
+          ],
+          "Huairou": [
+            "怀柔"
+          ],
+          "Nongzhanguan": [
+            "农展馆"
+          ],
+          "Shunyi": [
+            "顺义"
+          ],
+          "Tiantan": [
+            "天坛"
+          ],
+          "Wanliu": [
+            "万柳"
+          ],
+          "Wanshouxigong": [
+            "万寿西宫"
+          ]
+        }
+      },
+      "wind": {
+        "label": "风向",
+        "column": "direction",
+        "aliases": [
+          "风向类别"
+        ],
+        "values": {
+          "N": [
+            "北风"
+          ],
+          "NNE": [
+            "北偏东北风"
+          ],
+          "NE": [
+            "东北风"
+          ],
+          "ENE": [
+            "东偏东北风"
+          ],
+          "E": [
+            "东风"
+          ],
+          "ESE": [
+            "东偏东南风"
+          ],
+          "SE": [
+            "东南风"
+          ],
+          "SSE": [
+            "南偏东南风"
+          ],
+          "S": [
+            "南风"
+          ],
+          "SSW": [
+            "南偏西南风"
+          ],
+          "SW": [
+            "西南风"
+          ],
+          "WSW": [
+            "西偏西南风"
+          ],
+          "W": [
+            "西风"
+          ],
+          "WNW": [
+            "西偏西北风"
+          ],
+          "NW": [
+            "西北风"
+          ],
+          "NNW": [
+            "北偏西北风"
+          ],
+          "[missing]": [
+            "风向缺失"
+          ]
+        }
+      }
+    },
+    "metrics": {
+      "samples": {
+        "label": "观测记录数",
+        "column": "reading_hour",
+        "aliases": [
+          "记录数",
+          "采样条数",
+          "采样记录数",
+          "观测总量"
+        ],
+        "op": "count"
+      },
+      "observed": {
+        "label": "有效读数",
+        "column": "pm25",
+        "aliases": [
+          "有效采样数",
+          "细颗粒物有效数",
+          "PM2.5有效数"
+        ],
+        "op": "count"
+      },
+      "mean_fine": {
+        "label": "细颗粒物均值",
+        "column": "pm25",
+        "aliases": [
+          "平均细颗粒物浓度",
+          "PM2.5均值",
+          "平均PM2.5"
+        ],
+        "op": "avg"
+      },
+      "peak": {
+        "label": "细颗粒物峰值",
+        "column": "pm25",
+        "aliases": [
+          "PM2.5峰值",
+          "最高细颗粒物浓度"
+        ],
+        "op": "max"
+      },
+      "mean_coarse": {
+        "label": "可吸入颗粒物均值",
+        "column": "pm10",
+        "aliases": [
+          "PM10均值",
+          "平均PM10"
+        ],
+        "op": "avg"
+      },
+      "complete_pct": {
+        "label": "采样完整率",
+        "column": "available",
+        "aliases": [
+          "有效读数占比",
+          "PM2.5完整率"
+        ],
+        "op": "percent",
+        "denominator": "unit_weight"
+      },
+      "site_count": {
+        "label": "站点数",
+        "column": "site_name",
+        "aliases": [
+          "监测站数",
+          "站点数量"
+        ],
+        "op": "distinct"
+      },
+      "avg_temp": {
+        "label": "平均气温",
+        "column": "temp_c",
+        "aliases": [
+          "气温均值",
+          "平均温度"
+        ],
+        "op": "avg"
+      }
+    },
+    "entity": {
+      "names": [
+        "观测记录",
+        "采样记录",
+        "监测记录"
+      ],
+      "count": "samples"
+    },
+    "unavailable": {
+      "unmeasured": {
+        "words": [
+          "湿度",
+          "降雨量",
+          "风速",
+          "能见度",
+          "臭氧",
+          "二氧化硫",
+          "空气质量指数",
+          "AQI"
+        ],
+        "message": "当前观测视图未接入此要素。"
+      },
+      "prediction": {
+        "words": [
+          "预报",
+          "预测",
+          "污染来源",
+          "排放量"
+        ],
+        "message": "历史观测表无法推断排放源、排放量或未来观测值。"
+      }
+    }
+  }
+}

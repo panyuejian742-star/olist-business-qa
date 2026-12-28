@@ -1,0 +1,238 @@
+{
+  "metric_catalog": {
+    "id": "garment-v1",
+    "kind": "fact-v1",
+    "schema": "garment",
+    "table": "team_days",
+    "date": "work_day",
+    "coverage": [
+      "2015-01-01",
+      "2015-03-12"
+    ],
+    "dimensions": {
+      "month": {
+        "label": "月份",
+        "column": "month_key",
+        "aliases": [
+          "月",
+          "年月"
+        ]
+      },
+      "day": {
+        "label": "日期",
+        "column": "work_day",
+        "aliases": [
+          "日",
+          "天",
+          "生产日期"
+        ]
+      },
+      "area": {
+        "label": "部门",
+        "column": "department",
+        "aliases": [
+          "生产部门",
+          "工段"
+        ],
+        "values": {
+          "sewing": [
+            "缝制部",
+            "缝制",
+            "车缝"
+          ],
+          "finishing": [
+            "后整理部",
+            "后整理",
+            "后整"
+          ]
+        }
+      },
+      "weekday": {
+        "label": "星期",
+        "column": "weekday",
+        "aliases": [
+          "周几",
+          "星期几"
+        ],
+        "values": {
+          "Monday": [
+            "周一",
+            "星期一"
+          ],
+          "Tuesday": [
+            "周二",
+            "星期二"
+          ],
+          "Wednesday": [
+            "周三",
+            "星期三"
+          ],
+          "Thursday": [
+            "周四",
+            "星期四"
+          ],
+          "Friday": [
+            "周五",
+            "星期五"
+          ],
+          "Saturday": [
+            "周六",
+            "星期六"
+          ],
+          "Sunday": [
+            "周日",
+            "星期日",
+            "星期天"
+          ]
+        }
+      },
+      "team": {
+        "label": "班组",
+        "column": "team_no",
+        "aliases": [
+          "组号",
+          "班组编号",
+          "小组"
+        ],
+        "range": [
+          1,
+          12
+        ],
+        "units": [
+          "组"
+        ]
+      }
+    },
+    "metrics": {
+      "reports": {
+        "label": "生产记录数",
+        "column": "work_day",
+        "aliases": [
+          "记录总数",
+          "记录数",
+          "班组日报数",
+          "日报数量"
+        ],
+        "op": "count"
+      },
+      "hit": {
+        "label": "达标记录数",
+        "column": "hit_flag",
+        "aliases": [
+          "达标次数",
+          "达标数"
+        ],
+        "op": "sum"
+      },
+      "hit_pct": {
+        "label": "达标率",
+        "column": "hit_flag",
+        "aliases": [
+          "目标达成率",
+          "达标占比"
+        ],
+        "op": "percent",
+        "denominator": "unit_weight"
+      },
+      "actual_avg": {
+        "label": "平均实际生产率",
+        "column": "actual",
+        "aliases": [
+          "实际生产率均值",
+          "平均生产率"
+        ],
+        "op": "avg"
+      },
+      "target_avg": {
+        "label": "平均目标生产率",
+        "column": "target",
+        "aliases": [
+          "目标生产率均值"
+        ],
+        "op": "avg"
+      },
+      "overtime": {
+        "label": "加班总分钟数",
+        "column": "overtime",
+        "aliases": [
+          "加班分钟数",
+          "总加班分钟数"
+        ],
+        "op": "sum"
+      },
+      "styles": {
+        "label": "换款次数",
+        "column": "style_changes",
+        "aliases": [
+          "款式变更次数"
+        ],
+        "op": "sum"
+      },
+      "wip_avg": {
+        "label": "平均在制品数",
+        "column": "wip",
+        "aliases": [
+          "在制品均值",
+          "平均在制品数量"
+        ],
+        "op": "avg"
+      },
+      "wip_filled": {
+        "label": "在制品填报数",
+        "column": "wip",
+        "aliases": [
+          "在制品非空记录数"
+        ],
+        "op": "count"
+      },
+      "days_seen": {
+        "label": "有记录天数",
+        "column": "work_day",
+        "aliases": [
+          "有数据天数",
+          "记录天数"
+        ],
+        "op": "distinct"
+      }
+    },
+    "entity": {
+      "names": [
+        "生产记录",
+        "班组日报",
+        "生产日报"
+      ],
+      "count": "reports"
+    },
+    "unavailable": {
+      "missing": {
+        "words": [
+          "姓名",
+          "员工编号",
+          "工资",
+          "工号",
+          "工人姓名",
+          "个人产量",
+          "计件",
+          "件数",
+          "销售额",
+          "良品率",
+          "次品率",
+          "设备编号",
+          "订单号"
+        ],
+        "message": "班组日报缺少个人、设备、产量、销售与质检明细。"
+      },
+      "unused": {
+        "words": [
+          "奖金",
+          "津贴",
+          "停工时长",
+          "人员数",
+          "人数",
+          "出勤率"
+        ],
+        "message": "当前生产汇总视图未接入该指标。"
+      }
+    }
+  }
+}

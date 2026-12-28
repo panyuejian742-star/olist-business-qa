@@ -18,7 +18,7 @@ import sqlparse
 from langchain.chat_models.base import BaseChatModel
 from langchain_community.utilities import SQLDatabase
 from langchain_core.messages import BaseMessage, HumanMessage, AIMessage, BaseMessageChunk
-from sqlalchemy import and_, select
+from sqlalchemy import and_, inspect, select
 from sqlalchemy.orm import sessionmaker, scoped_session
 from sqlbot_xpack.config.model import SysArgModel
 from sqlbot_xpack.custom_prompt.curd.custom_prompt import find_custom_prompts
@@ -954,15 +954,61 @@ class LLMService:
         return messages
 
     def generate_metric_sql(self, _session: Session, catalog):
+        # Lookups only move backwards. On the first miss, read the remaining
+        # chat prefix once, including ancestors without a generation log.
+        records = None
+        required = {'chat_id', 'question', 'regenerate_record_id'}
+
+        def history_record(record_id):
+            nonlocal records
+            if records is None:
+                cached = _session.identity_map.get(_session.identity_key(ChatRecord, record_id))
+                # Reading an expired or deferred field would itself issue SQL.
+                if cached is not None and required <= inspect(cached).dict.keys():
+                    return cached
+                rows = _session.execute(
+                    select(ChatRecord.id, ChatRecord.chat_id, ChatRecord.question, ChatRecord.regenerate_record_id)
+                    .where(ChatRecord.chat_id == self.record.chat_id, ChatRecord.id <= record_id)
+                )
+                records = {row.id: row for row in rows}
+            return records.get(record_id)
+
+        # A regeneration appends a record but reuses the parent question's
+        # context. Walk backwards to its original position. Record ids strictly
+        # decrease, so an invalid link cannot loop or cross into another chat.
+        def branch_start(record_id, parent_id):
+            while parent_id is not None:
+                if not 0 < parent_id < record_id:
+                    return None
+                parent = history_record(parent_id)
+                if parent is None or parent.chat_id != self.record.chat_id:
+                    return None
+                record_id = parent_id
+                parent_id = getattr(parent, 'regenerate_record_id', None)
+            return record_id
+
         history = []
-        cutoff = self.chat_question.regenerate_record_id or self.record.id
-        record_ids = sorted({log.pid for log in self.generate_sql_logs if log.pid is not None and log.pid < cutoff})
-        for record_id in record_ids:
-            record = _session.get(ChatRecord, record_id)
-            if record and record.chat_id == self.record.chat_id and record.question:
+        cutoff = branch_start(self.record.id, self.chat_question.regenerate_record_id)
+        if cutoff is not None:
+            record_ids = {log.pid for log in self.generate_sql_logs if log.pid is not None and log.pid < cutoff}
+            for record_id in sorted(record_ids, reverse=True):
+                if record_id >= cutoff:
+                    continue
+                record = history_record(record_id)
+                if not record or record.chat_id != self.record.chat_id or not record.question:
+                    continue
+                start = branch_start(record_id, getattr(record, 'regenerate_record_id', None))
+                if start is None:
+                    # Do not inherit past a broken branch. Later independent
+                    # questions remain usable without the missing context.
+                    break
                 history.append(record.question)
+                cutoff = start
+            history.reverse()
         scope = None
         try:
+            if cutoff is None:
+                raise MetricPlanError('无法确认重新生成的原问题，请重新提供完整问题和筛选条件。')
             refusal = policy_refusal(self.chat_question.question, catalog)
             if not refusal:
                 scope = resolve_scope(self.chat_question.question, history, catalog)

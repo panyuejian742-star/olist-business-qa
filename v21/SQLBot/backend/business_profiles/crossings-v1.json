@@ -1,0 +1,722 @@
+{
+  "metric_catalog": {
+    "id": "crossings-v1",
+    "kind": "fact-v1",
+    "schema": "gateways",
+    "table": "passenger_months",
+    "date": "month_start",
+    "date_grain": "month",
+    "coverage": [
+      "2021-01-01",
+      "2025-01-01"
+    ],
+    "dimensions": {
+      "year": {
+        "label": "年份",
+        "column": "year_key",
+        "aliases": [
+          "年",
+          "年度"
+        ]
+      },
+      "month": {
+        "label": "月份",
+        "column": "month_key",
+        "aliases": [
+          "月",
+          "年月"
+        ]
+      },
+      "border": {
+        "label": "边境",
+        "column": "boundary",
+        "aliases": [
+          "边境线",
+          "边界"
+        ],
+        "values": {
+          "US-Canada Border": [
+            "美加边境",
+            "加美边境",
+            "北部边境"
+          ],
+          "US-Mexico Border": [
+            "美墨边境",
+            "墨美边境",
+            "南部边境"
+          ]
+        }
+      },
+      "province": {
+        "label": "州",
+        "column": "state_name",
+        "aliases": [
+          "州别",
+          "所在州"
+        ],
+        "values": {
+          "Texas": [
+            "得克萨斯州",
+            "德州",
+            "德克萨斯州"
+          ],
+          "California": [
+            "加利福尼亚州",
+            "加州"
+          ],
+          "Washington": [
+            "华盛顿州"
+          ],
+          "New York": [
+            "纽约州"
+          ],
+          "Maine": [
+            "缅因州"
+          ],
+          "Montana": [
+            "蒙大拿州"
+          ],
+          "North Dakota": [
+            "北达科他州"
+          ],
+          "Arizona": [
+            "亚利桑那州"
+          ],
+          "Minnesota": [
+            "明尼苏达州"
+          ],
+          "Vermont": [
+            "佛蒙特州"
+          ],
+          "Michigan": [
+            "密歇根州"
+          ],
+          "New Mexico": [
+            "新墨西哥州"
+          ],
+          "Alaska": [
+            "阿拉斯加州"
+          ],
+          "Idaho": [
+            "爱达荷州"
+          ]
+        }
+      },
+      "port": {
+        "label": "口岸",
+        "column": "port_ref",
+        "aliases": [
+          "入境口岸",
+          "通关口岸"
+        ],
+        "values": {
+          "0103 Eastport": [
+            "Eastport 0103",
+            "口岸代码0103"
+          ],
+          "0104 Jackman": [
+            "Jackman",
+            "口岸代码0104"
+          ],
+          "0105 Vanceboro": [
+            "Vanceboro",
+            "口岸代码0105"
+          ],
+          "0106 Houlton": [
+            "Houlton",
+            "口岸代码0106"
+          ],
+          "0107 Fort Fairfield": [
+            "Fort Fairfield",
+            "口岸代码0107"
+          ],
+          "0108 Van Buren": [
+            "Van Buren",
+            "口岸代码0108"
+          ],
+          "0109 Madawaska": [
+            "Madawaska",
+            "口岸代码0109"
+          ],
+          "0110 Fort Kent": [
+            "Fort Kent",
+            "口岸代码0110"
+          ],
+          "0112 Bar Harbor": [
+            "Bar Harbor",
+            "口岸代码0112"
+          ],
+          "0115 Calais": [
+            "Calais",
+            "口岸代码0115"
+          ],
+          "0118 Limestone": [
+            "Limestone",
+            "口岸代码0118"
+          ],
+          "0127 Bridgewater": [
+            "Bridgewater",
+            "口岸代码0127"
+          ],
+          "0203 Richford": [
+            "Richford",
+            "口岸代码0203"
+          ],
+          "0206 Beecher Falls": [
+            "Beecher Falls",
+            "口岸代码0206"
+          ],
+          "0209 Derby Line": [
+            "Derby Line",
+            "口岸代码0209"
+          ],
+          "0211 Norton": [
+            "Norton",
+            "口岸代码0211"
+          ],
+          "0212 Highgate Springs": [
+            "Highgate Springs",
+            "口岸代码0212"
+          ],
+          "0701 Ogdensburg": [
+            "Ogdensburg",
+            "口岸代码0701"
+          ],
+          "0704 Massena": [
+            "Massena",
+            "口岸代码0704"
+          ],
+          "0706 Cape Vincent": [
+            "Cape Vincent",
+            "口岸代码0706"
+          ],
+          "0708 Alexandria Bay": [
+            "Alexandria Bay",
+            "口岸代码0708"
+          ],
+          "0712 Champlain Rouses Point": [
+            "Champlain Rouses Point",
+            "口岸代码0712"
+          ],
+          "0715 Trout River": [
+            "Trout River",
+            "口岸代码0715"
+          ],
+          "0901 Buffalo Niagara Falls": [
+            "Buffalo Niagara Falls",
+            "口岸代码0901"
+          ],
+          "2301 Brownsville": [
+            "Brownsville",
+            "口岸代码2301"
+          ],
+          "2302 Del Rio": [
+            "Del Rio",
+            "口岸代码2302"
+          ],
+          "2303 Eagle Pass": [
+            "Eagle Pass",
+            "口岸代码2303"
+          ],
+          "2304 Laredo": [
+            "Laredo",
+            "口岸代码2304"
+          ],
+          "2305 Hidalgo": [
+            "Hidalgo",
+            "口岸代码2305"
+          ],
+          "2307 Rio Grande City": [
+            "Rio Grande City",
+            "口岸代码2307"
+          ],
+          "2309 Progreso": [
+            "Progreso",
+            "口岸代码2309"
+          ],
+          "2310 Roma": [
+            "Roma",
+            "口岸代码2310"
+          ],
+          "2401 Ysleta": [
+            "Ysleta",
+            "口岸代码2401"
+          ],
+          "2402 El Paso": [
+            "El Paso",
+            "口岸代码2402"
+          ],
+          "2403 Presidio": [
+            "Presidio",
+            "口岸代码2403"
+          ],
+          "2404 Tornillo": [
+            "Tornillo",
+            "口岸代码2404"
+          ],
+          "2406 Columbus": [
+            "Columbus",
+            "口岸代码2406"
+          ],
+          "2408 Santa Teresa": [
+            "Santa Teresa",
+            "口岸代码2408"
+          ],
+          "2410 Boquillas": [
+            "Boquillas",
+            "口岸代码2410"
+          ],
+          "2502 Andrade": [
+            "Andrade",
+            "口岸代码2502"
+          ],
+          "2503 Calexico": [
+            "Calexico",
+            "口岸代码2503"
+          ],
+          "2504 San Ysidro": [
+            "San Ysidro",
+            "口岸代码2504"
+          ],
+          "2505 Tecate": [
+            "Tecate",
+            "口岸代码2505"
+          ],
+          "2506 Otay Mesa": [
+            "Otay Mesa",
+            "口岸代码2506"
+          ],
+          "2507 Calexico East": [
+            "Calexico East",
+            "口岸代码2507"
+          ],
+          "2582 Cross Border Xpress": [
+            "Cross Border Xpress",
+            "口岸代码2582"
+          ],
+          "2601 Douglas": [
+            "Douglas",
+            "口岸代码2601"
+          ],
+          "2602 Lukeville": [
+            "Lukeville",
+            "口岸代码2602"
+          ],
+          "2603 Naco": [
+            "Naco",
+            "口岸代码2603"
+          ],
+          "2604 Nogales": [
+            "Nogales",
+            "口岸代码2604"
+          ],
+          "2606 Sasabe": [
+            "Sasabe",
+            "口岸代码2606"
+          ],
+          "2608 San Luis": [
+            "San Luis",
+            "口岸代码2608"
+          ],
+          "3004 Blaine": [
+            "Blaine",
+            "口岸代码3004"
+          ],
+          "3007 Port Angeles": [
+            "Port Angeles",
+            "口岸代码3007"
+          ],
+          "3009 Sumas": [
+            "Sumas",
+            "口岸代码3009"
+          ],
+          "3011 Nighthawk": [
+            "Nighthawk",
+            "口岸代码3011"
+          ],
+          "3012 Danville": [
+            "Danville",
+            "口岸代码3012"
+          ],
+          "3013 Ferry": [
+            "Ferry",
+            "口岸代码3013"
+          ],
+          "3015 Boundary": [
+            "Boundary",
+            "口岸代码3015"
+          ],
+          "3016 Laurier": [
+            "Laurier",
+            "口岸代码3016"
+          ],
+          "3017 Point Roberts": [
+            "Point Roberts",
+            "口岸代码3017"
+          ],
+          "3019 Oroville": [
+            "Oroville",
+            "口岸代码3019"
+          ],
+          "3020 Frontier": [
+            "Frontier",
+            "口岸代码3020"
+          ],
+          "3023 Kenneth G Ward": [
+            "Kenneth G Ward",
+            "口岸代码3023"
+          ],
+          "3025 Metaline Falls": [
+            "Metaline Falls",
+            "口岸代码3025"
+          ],
+          "3102 Ketchikan": [
+            "Ketchikan",
+            "口岸代码3102"
+          ],
+          "3103 Skagway": [
+            "Skagway",
+            "口岸代码3103"
+          ],
+          "3104 Alcan": [
+            "Alcan",
+            "口岸代码3104"
+          ],
+          "3106 Dalton Cache": [
+            "Dalton Cache",
+            "口岸代码3106"
+          ],
+          "3301 Raymond": [
+            "Raymond",
+            "口岸代码3301"
+          ],
+          "3302 Eastport": [
+            "Eastport 3302",
+            "口岸代码3302"
+          ],
+          "3306 Turner": [
+            "Turner",
+            "口岸代码3306"
+          ],
+          "3308 Porthill": [
+            "Porthill",
+            "口岸代码3308"
+          ],
+          "3309 Scobey": [
+            "Scobey",
+            "口岸代码3309"
+          ],
+          "3310 Sweetgrass": [
+            "Sweetgrass",
+            "口岸代码3310"
+          ],
+          "3316 Piegan": [
+            "Piegan",
+            "口岸代码3316"
+          ],
+          "3317 Opheim": [
+            "Opheim",
+            "口岸代码3317"
+          ],
+          "3318 Roosville": [
+            "Roosville",
+            "口岸代码3318"
+          ],
+          "3319 Morgan": [
+            "Morgan",
+            "口岸代码3319"
+          ],
+          "3321 Whitlash": [
+            "Whitlash",
+            "口岸代码3321"
+          ],
+          "3322 Del Bonita": [
+            "Del Bonita",
+            "口岸代码3322"
+          ],
+          "3323 Wildhorse": [
+            "Wildhorse",
+            "口岸代码3323"
+          ],
+          "3325 Willow Creek": [
+            "Willow Creek",
+            "口岸代码3325"
+          ],
+          "3401 Pembina": [
+            "Pembina",
+            "口岸代码3401"
+          ],
+          "3403 Portal": [
+            "Portal",
+            "口岸代码3403"
+          ],
+          "3404 Neche": [
+            "Neche",
+            "口岸代码3404"
+          ],
+          "3405 St John": [
+            "St John",
+            "口岸代码3405"
+          ],
+          "3406 Northgate": [
+            "Northgate",
+            "口岸代码3406"
+          ],
+          "3407 Walhalla": [
+            "Walhalla",
+            "口岸代码3407"
+          ],
+          "3408 Hannah": [
+            "Hannah",
+            "口岸代码3408"
+          ],
+          "3409 Sarles": [
+            "Sarles",
+            "口岸代码3409"
+          ],
+          "3410 Ambrose": [
+            "Ambrose",
+            "口岸代码3410"
+          ],
+          "3413 Antler": [
+            "Antler",
+            "口岸代码3413"
+          ],
+          "3414 Sherwood": [
+            "Sherwood",
+            "口岸代码3414"
+          ],
+          "3415 Hansboro": [
+            "Hansboro",
+            "口岸代码3415"
+          ],
+          "3416 Maida": [
+            "Maida",
+            "口岸代码3416"
+          ],
+          "3417 Fortuna": [
+            "Fortuna",
+            "口岸代码3417"
+          ],
+          "3419 Westhope": [
+            "Westhope",
+            "口岸代码3419"
+          ],
+          "3420 Noonan": [
+            "Noonan",
+            "口岸代码3420"
+          ],
+          "3421 Carbury": [
+            "Carbury",
+            "口岸代码3421"
+          ],
+          "3422 Dunseith": [
+            "Dunseith",
+            "口岸代码3422"
+          ],
+          "3423 Warroad": [
+            "Warroad",
+            "口岸代码3423"
+          ],
+          "3424 Baudette": [
+            "Baudette",
+            "口岸代码3424"
+          ],
+          "3425 Pinecreek": [
+            "Pinecreek",
+            "口岸代码3425"
+          ],
+          "3426 Roseau": [
+            "Roseau",
+            "口岸代码3426"
+          ],
+          "3430 Lancaster": [
+            "Lancaster",
+            "口岸代码3430"
+          ],
+          "3604 International Falls": [
+            "International Falls",
+            "口岸代码3604"
+          ],
+          "3613 Grand Portage": [
+            "Grand Portage",
+            "口岸代码3613"
+          ],
+          "3801 Detroit": [
+            "Detroit",
+            "口岸代码3801"
+          ],
+          "3802 Port Huron": [
+            "Port Huron",
+            "口岸代码3802"
+          ],
+          "3803 Sault Sainte Marie": [
+            "Sault Sainte Marie",
+            "口岸代码3803"
+          ],
+          "3814 Algonac": [
+            "Algonac",
+            "口岸代码3814"
+          ]
+        }
+      },
+      "travel": {
+        "label": "通行方式",
+        "column": "transport",
+        "aliases": [
+          "入境方式",
+          "交通方式",
+          "出行方式"
+        ],
+        "values": {
+          "Personal Vehicle Passengers": [
+            "私家车",
+            "私家车乘客",
+            "小客车"
+          ],
+          "Bus Passengers": [
+            "大巴",
+            "巴士",
+            "大巴乘客"
+          ],
+          "Train Passengers": [
+            "铁路",
+            "火车",
+            "火车乘客"
+          ],
+          "Pedestrians": [
+            "步行",
+            "行人",
+            "步行入境"
+          ]
+        }
+      }
+    },
+    "metrics": {
+      "entries": {
+        "label": "入境总人次",
+        "column": "people",
+        "op": "sum",
+        "aliases": [
+          "入境人次",
+          "总客流量",
+          "入境客流量",
+          "总入境人次",
+          "客流合计"
+        ],
+        "units": [
+          "人次"
+        ]
+      },
+      "reports": {
+        "label": "月报记录数",
+        "column": "transport",
+        "op": "count",
+        "aliases": [
+          "月报条数",
+          "记录数",
+          "上报条数"
+        ]
+      },
+      "reported": {
+        "label": "有效记录数",
+        "column": "people",
+        "op": "count",
+        "aliases": [
+          "有效月报数",
+          "有效条数",
+          "有数值记录数"
+        ]
+      },
+      "missing": {
+        "label": "缺失记录数",
+        "column": "absent",
+        "op": "sum",
+        "aliases": [
+          "空值记录数",
+          "缺失条数",
+          "缺报数值条数"
+        ]
+      },
+      "ports": {
+        "label": "有记录口岸数",
+        "column": "port_ref",
+        "op": "distinct",
+        "aliases": [
+          "口岸数量",
+          "口岸数",
+          "涉及口岸数"
+        ]
+      },
+      "months": {
+        "label": "有记录月数",
+        "column": "month_start",
+        "op": "distinct",
+        "aliases": [
+          "上报月份数",
+          "有报表月数"
+        ]
+      },
+      "peak": {
+        "label": "单条最高人次",
+        "column": "people",
+        "op": "max",
+        "aliases": [
+          "单条最大人次",
+          "单条客流峰值"
+        ],
+        "units": [
+          "人次"
+        ]
+      },
+      "mean_people": {
+        "label": "每条平均人次",
+        "column": "people",
+        "op": "avg",
+        "aliases": [
+          "单条平均人次",
+          "平均每条入境人次"
+        ],
+        "units": [
+          "人次"
+        ]
+      }
+    },
+    "entity": {
+      "names": [
+        "月报记录",
+        "口岸月报",
+        "上报记录"
+      ],
+      "count": "reports"
+    },
+    "unavailable": {
+      "outside": {
+        "words": [
+          "出境",
+          "离境",
+          "国籍",
+          "姓名",
+          "年龄",
+          "身份",
+          "车牌",
+          "货值",
+          "货运",
+          "箱量",
+          "集装箱",
+          "辆",
+          "车次",
+          "车流量",
+          "独立人数",
+          "去重人数",
+          "小时",
+          "按天",
+          "逐日",
+          "按日统计",
+          "签证"
+        ],
+        "message": "当前目录仅有按月上报的入境人次，无法推导所问明细或其他统计口径。"
+      }
+    }
+  }
+}

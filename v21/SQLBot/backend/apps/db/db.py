@@ -808,6 +808,13 @@ def exec_sql(ds: CoreDatasource | AssistantOutDsSchema, sql: str, origin_column=
             # 获取当前数据库方言
             dialect_name = session.bind.dialect.name
 
+            bounded = False
+            if dialect_name == 'postgresql' and isinstance(ds, CoreDatasource):
+                from apps.db.metric_query import bound_profile, configure_metric_transaction, limited_metric_rows
+                bounded = bound_profile(ds.oid, ds.id) is not None
+                if bounded:
+                    configure_metric_transaction(session.connection())
+
             with session.execute(text(sql)) as result:
                 try:
                     columns = result.keys()._keys if origin_column else [item.lower() for item in result.keys()._keys]
@@ -827,7 +834,7 @@ def exec_sql(ds: CoreDatasource | AssistantOutDsSchema, sql: str, origin_column=
                             "is_numeric": is_numeric
                         })
 
-                    res = result.fetchall()
+                    res = limited_metric_rows(result) if bounded else result.fetchall()
                     result_list = [
                         {str(columns[i]): convert_value(value) for i, value in enumerate(tuple_item)} for tuple_item in
                         res

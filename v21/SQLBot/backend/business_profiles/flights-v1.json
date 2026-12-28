@@ -1,0 +1,259 @@
+{
+  "metric_catalog": {
+    "id": "flights-v1",
+    "kind": "fact-v1",
+    "schema": "aviation",
+    "table": "departures",
+    "date": "flight_day",
+    "coverage": [
+      "2013-01-01",
+      "2014-01-01"
+    ],
+    "dimensions": {
+      "month": {
+        "label": "月份",
+        "column": "flight_month",
+        "aliases": [
+          "月",
+          "年月"
+        ]
+      },
+      "day": {
+        "label": "日期",
+        "column": "flight_day",
+        "aliases": [
+          "天",
+          "日"
+        ]
+      },
+      "hour": {
+        "label": "计划起飞小时",
+        "column": "dep_hour",
+        "aliases": [
+          "小时",
+          "起飞时段",
+          "计划时段"
+        ],
+        "range": [
+          0,
+          23
+        ],
+        "units": [
+          "时",
+          "点"
+        ]
+      },
+      "origin": {
+        "label": "出发机场",
+        "column": "origin",
+        "aliases": [
+          "始发机场",
+          "起飞机场"
+        ],
+        "values": {
+          "EWR": [
+            "EWR"
+          ],
+          "JFK": [
+            "JFK"
+          ],
+          "LGA": [
+            "LGA"
+          ]
+        }
+      },
+      "dest": {
+        "label": "目的机场",
+        "column": "dest",
+        "aliases": [
+          "到达机场",
+          "目的地机场"
+        ]
+      },
+      "carrier": {
+        "label": "航空公司",
+        "column": "carrier",
+        "aliases": [
+          "承运航司",
+          "航司",
+          "承运人"
+        ],
+        "values": {
+          "9E": [
+            "9E"
+          ],
+          "AA": [
+            "AA"
+          ],
+          "AS": [
+            "AS"
+          ],
+          "B6": [
+            "B6"
+          ],
+          "DL": [
+            "DL"
+          ],
+          "EV": [
+            "EV"
+          ],
+          "F9": [
+            "F9"
+          ],
+          "FL": [
+            "FL"
+          ],
+          "HA": [
+            "HA"
+          ],
+          "MQ": [
+            "MQ"
+          ],
+          "OO": [
+            "OO"
+          ],
+          "UA": [
+            "UA"
+          ],
+          "US": [
+            "US"
+          ],
+          "VX": [
+            "VX"
+          ],
+          "WN": [
+            "WN"
+          ],
+          "YV": [
+            "YV"
+          ]
+        }
+      }
+    },
+    "metrics": {
+      "flights": {
+        "label": "计划航班数",
+        "column": "row_id",
+        "aliases": [
+          "航班数",
+          "计划班次",
+          "航班总量",
+          "航班数量",
+          "航班总数"
+        ],
+        "op": "count"
+      },
+      "arrivals": {
+        "label": "有效到达记录数",
+        "column": "arrival_delta",
+        "aliases": [
+          "到达延误有记录的航班数",
+          "有效到达数"
+        ],
+        "op": "count"
+      },
+      "delayed": {
+        "label": "延误航班数",
+        "column": "late",
+        "aliases": [
+          "到达延误航班数",
+          "到达延误架次"
+        ],
+        "op": "sum"
+      },
+      "delay_pct": {
+        "label": "到达延误率",
+        "column": "late",
+        "aliases": [
+          "航班延误率",
+          "延误率"
+        ],
+        "op": "percent",
+        "denominator": "observed"
+      },
+      "mean_arr": {
+        "label": "平均到达延误",
+        "column": "arrival_delta",
+        "aliases": [
+          "平均到达延误分钟数",
+          "到达延误均值"
+        ],
+        "op": "avg"
+      },
+      "mean_dep": {
+        "label": "平均起飞延误",
+        "column": "departure_delta",
+        "aliases": [
+          "平均出发延误",
+          "起飞延误均值"
+        ],
+        "op": "avg"
+      },
+      "worst": {
+        "label": "最大到达延误",
+        "column": "arrival_delta",
+        "aliases": [
+          "最长到达延误",
+          "最大到达延误分钟数"
+        ],
+        "op": "max"
+      },
+      "air_avg": {
+        "label": "平均飞行时间",
+        "column": "air_minutes",
+        "aliases": [
+          "平均空中时长",
+          "平均飞行时长"
+        ],
+        "op": "avg"
+      },
+      "dist_avg": {
+        "label": "平均航距",
+        "column": "distance_mi",
+        "aliases": [
+          "平均航程",
+          "平均飞行距离"
+        ],
+        "op": "avg"
+      },
+      "markets": {
+        "label": "目的机场数",
+        "column": "dest",
+        "aliases": [
+          "目的地机场数",
+          "覆盖机场数"
+        ],
+        "op": "distinct"
+      }
+    },
+    "unavailable": {
+      "billing": {
+        "words": [
+          "票价",
+          "机票",
+          "收入",
+          "盈利",
+          "成本",
+          "乘客",
+          "客座率",
+          "人次",
+          "旅客",
+          "投诉"
+        ],
+        "message": "只有航班时刻和运行信息，没有票务或旅客数据。"
+      },
+      "reason": {
+        "words": [
+          "天气",
+          "原因",
+          "机组",
+          "维修",
+          "取消",
+          "备降",
+          "登机口"
+        ],
+        "message": "缺少准确标记，不能从缺失时间或延误值推断该条件。"
+      }
+    }
+  }
+}

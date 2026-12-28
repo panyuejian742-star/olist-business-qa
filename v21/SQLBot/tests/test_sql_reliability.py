@@ -8,6 +8,8 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+from sqlalchemy import event, inspect, select
+from sqlmodel import Field, Session, SQLModel, create_engine
 
 ROOT = Path(__file__).resolve().parents[1]
 MODULE = ROOT / 'backend/apps/db/sql_reliability.py'
@@ -20,26 +22,137 @@ from apps.db import sql_grounding as grounding
 from apps.db import sql_semantics as semantics
 
 
-@pytest.mark.parametrize('cutoff,limit,expected',[(None,1,['q1','q2','q3','q4','q5']),(None,0,['q1','q2','q3','q4','q5']),(3,3,['q1','q2'])])
-def test_metric_history_keeps_all_prior_turns_in_record_order(cutoff,limit,expected):
+class _HistoryRow(SQLModel, table=True):
+    id: int = Field(primary_key=True)
+    chat_id: int
+    question: str | None
+    regenerate_record_id: int | None
+    data: str = 'unrelated large result'
+
+
+def _metric_history(service, records, *, cache='cold', statements=None):
+    """Run the real history and refusal path, stopping before prompt construction."""
     tree=ast.parse((ROOT/'backend/apps/chat/task/llm.py').read_text(encoding='utf-8'))
     cls=next(n for n in tree.body if isinstance(n,ast.ClassDef) and n.name=='LLMService')
     method=next(n for n in cls.body if isinstance(n,ast.FunctionDef) and n.name=='generate_metric_sql')
     prefix=[]
     for node in method.body:
-        if isinstance(node,ast.Assign) and any(isinstance(t,ast.Name) and t.id=='scope' for t in node.targets):break
+        if isinstance(node,ast.Assign) and any(isinstance(t,ast.Name) and t.id=='messages' for t in node.targets):break
         prefix.append(node)
-    method.body=prefix+[ast.Return(value=ast.Name(id='history',ctx=ast.Load()))]
+    method.body=prefix+[ast.Return(value=ast.parse('history,refusal',mode='eval').body)]
     method.name='collect_history';method.decorator_list=[]
-    scope={'Session':object,'ChatRecord':object}
+    scope={'Session':Session,'ChatRecord':_HistoryRow,'MetricPlanError':ValueError,'select':select,'inspect':inspect,
+           'policy_refusal':lambda *_:None,'resolve_scope':lambda *_:{}}
     exec(compile(ast.fix_missing_locations(ast.Module(body=[method],type_ignores=[])),'metric-history','exec'),scope)
+    engine = create_engine('sqlite://')
+    try:
+        _HistoryRow.__table__.create(engine)
+        with Session(engine) as session:
+            session.add_all([_HistoryRow(id=i, chat_id=r.chat_id, question=r.question,
+                                         regenerate_record_id=getattr(r, 'regenerate_record_id', None))
+                             for i, r in records.items()])
+            session.flush()
+            session.expunge_all()
+            if cache != 'cold':
+                # Keep strong references while testing SQLAlchemy's weak identity map.
+                held = session.scalars(select(_HistoryRow)).all()
+                assert len(held) == len(records)
+                if cache == 'expired':
+                    session.expire_all()
+                elif cache == 'partial':
+                    session.expire(held[0], ['question'])
+            if statements is not None:
+                event.listen(engine, 'before_cursor_execute',
+                             lambda conn, cursor, sql, *args: statements.append(sql))
+            return scope['collect_history'](service, session, {})
+    finally:
+        engine.dispose()
+
+
+@pytest.mark.parametrize('cache,queries', [('cold', 1), ('warm', 0), ('expired', 1), ('partial', 1)])
+def test_metric_history_query_budget_and_unlogged_ancestor(cache, queries):
+    records = {i: SimpleNamespace(chat_id=7, question=f'q{i}') for i in range(1, 61)}
+    # 59 supersedes 57 (no SQL log), which itself supersedes 54.
+    records[59].regenerate_record_id = 57
+    records[57].regenerate_record_id = 54
+    records[53].chat_id = 8
+    records[52].question = ''
+    records[60].question = records[59].question = '上个月呢'
+    service = SimpleNamespace(record=SimpleNamespace(id=61, chat_id=7),
+                              generate_sql_logs=[SimpleNamespace(pid=i) for i in [*range(1,57),58,59,60,59]],
+                              chat_question=SimpleNamespace(regenerate_record_id=None, question='商品额呢'))
+    statements = []
+    history, refusal = _metric_history(service, records, cache=cache, statements=statements)
+    assert refusal is None
+    assert history == [f'q{i}' for i in range(1,52)] + ['上个月呢', '上个月呢']
+    assert len(statements) == queries
+    if queries:
+        assert '.data' not in statements[0].lower()
+        assert 'chat_id' in statements[0].lower().split('where')[1]
+
+
+@pytest.mark.parametrize('cutoff,limit,expected',[(None,1,['q1','q2','q3','q4','q5']),(None,0,['q1','q2','q3','q4','q5']),(3,3,['q1','q2'])])
+def test_metric_history_keeps_all_prior_turns_in_record_order(cutoff,limit,expected):
     records={i:SimpleNamespace(id=i,chat_id=7,question=f'q{i}') for i in range(1,6)}
     records.update({6:SimpleNamespace(id=6,chat_id=8,question='foreign'),11:SimpleNamespace(id=11,chat_id=7,question='future')})
     service=SimpleNamespace(generate_sql_logs=[SimpleNamespace(pid=i) for i in [1,2,3,4,5,2,6,10,11]],
-                            record=SimpleNamespace(id=10,chat_id=7),chat_question=SimpleNamespace(regenerate_record_id=cutoff),
+                            record=SimpleNamespace(id=10,chat_id=7),chat_question=SimpleNamespace(regenerate_record_id=cutoff,question='q10'),
                             base_message_round_count_limit=limit)
-    session=SimpleNamespace(get=lambda _,record_id:records.get(record_id))
-    assert scope['collect_history'](service,session,{})==expected
+    assert _metric_history(service,records)==(expected,None)
+
+
+@pytest.mark.parametrize('current,parent,expected', [
+    (4, 2, [1]),                 # Regenerate the original after changing regions.
+    (5, 4, [1]),                 # Regenerate that answer again.
+    (6, None, [1, 5]),           # A follow-up sees the selected attempt only once.
+    (7, None, [1, 5, 6]),        # A distinct follow-up can repeat the same phrase.
+    (8, 6, [1, 5]),              # Regenerate a follow-up on the selected branch.
+    (9, 8, [1, 5]),              # The parent may be another regeneration.
+    (10, None, [1, 5, 9]),
+    (11, 3, [1, 2]),             # The user explicitly returns to another branch.
+])
+def test_metric_regeneration_follows_the_original_branch(current, parent, expected):
+    prompts = {1:'2018年1月MG州已送达订单量',2:'上个月呢',3:'2018年6月RJ州的订单量',
+               4:'上个月呢',5:'那上个月呢',6:'上个月呢',7:'2018年3月SP州的订单量',
+               8:'上个月呢',9:'上一个月呢'}
+    parents = {4:2, 5:4, 8:6, 9:8}
+    records = {i:SimpleNamespace(id=i, chat_id=7, question=q, regenerate_record_id=parents.get(i))
+               for i,q in prompts.items()}
+    ids = [9,1,2,3,2,4,5,6,8,7,8,None,12]
+    service = SimpleNamespace(record=SimpleNamespace(id=current,chat_id=7),
+                              generate_sql_logs=[SimpleNamespace(pid=i) for i in ids],
+                              chat_question=SimpleNamespace(regenerate_record_id=parent,question='商品额呢'))
+    history, refusal = _metric_history(service, records)
+    assert refusal is None
+    assert history == [prompts[i] for i in expected]
+
+
+@pytest.mark.parametrize('current,expected', [(4, []), (5, ['2018年6月RJ州的订单量'])])
+def test_missing_older_attempt_resets_only_its_own_history(current,expected):
+    records={1: SimpleNamespace(chat_id=7,question='2017年1月SC州',regenerate_record_id=None),
+             3: SimpleNamespace(chat_id=7,question='上月',regenerate_record_id=2),
+             4: SimpleNamespace(chat_id=7,question='2018年6月RJ州的订单量',regenerate_record_id=None)}
+    service=SimpleNamespace(record=SimpleNamespace(id=current,chat_id=7),
+                            generate_sql_logs=[SimpleNamespace(pid=i) for i in records],
+                            chat_question=SimpleNamespace(regenerate_record_id=None,question='2018年7月订单量'))
+    assert _metric_history(service,records)==(expected,None)
+
+
+@pytest.mark.parametrize('parent', [3, 4, 5, 6, 8, 9])
+def test_unresolved_metric_lineage_cannot_fall_back_to_unrelated_filters(parent):
+    records = {
+        1:SimpleNamespace(chat_id=7, question='2017年8月SC州', regenerate_record_id=None),
+        3:SimpleNamespace(chat_id=7, question='之前一月', regenerate_record_id=2),  # missing
+        4:SimpleNamespace(chat_id=7, question='上月', regenerate_record_id=4),
+        5:SimpleNamespace(chat_id=8, question='其他会话', regenerate_record_id=None),
+        6:SimpleNamespace(chat_id=7, question='上月', regenerate_record_id=5),
+    }
+    service = SimpleNamespace(record=SimpleNamespace(id=8,chat_id=7),
+                              generate_sql_logs=[SimpleNamespace(pid=1)],
+                              chat_question=SimpleNamespace(regenerate_record_id=parent,question='订单量呢'))
+    history, refusal = _metric_history(service, records)
+    assert refusal and '重新生成' in refusal
+    assert history == []
 
 
 @pytest.mark.parametrize('sql', [

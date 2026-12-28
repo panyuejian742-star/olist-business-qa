@@ -1,0 +1,204 @@
+{
+  "metric_catalog": {
+    "id": "seismic-v1",
+    "kind": "fact-v1",
+    "schema": "seismic",
+    "table": "events",
+    "date": "event_day",
+    "coverage": [
+      "2018-01-01",
+      "2023-01-01"
+    ],
+    "dimensions": {
+      "year": {
+        "label": "年份",
+        "column": "year_key",
+        "aliases": [
+          "年",
+          "年度"
+        ]
+      },
+      "month": {
+        "label": "月份",
+        "column": "month_key",
+        "aliases": [
+          "月",
+          "年月"
+        ]
+      },
+      "day": {
+        "label": "日期",
+        "column": "event_day",
+        "aliases": [
+          "日",
+          "天",
+          "发震日期"
+        ]
+      },
+      "hour": {
+        "label": "小时",
+        "column": "hour_key",
+        "aliases": [
+          "钟点",
+          "小时编号"
+        ],
+        "range": [
+          0,
+          23
+        ],
+        "units": [
+          "点",
+          "时"
+        ]
+      },
+      "depth_class": {
+        "label": "深度类型",
+        "column": "depth_class",
+        "aliases": [
+          "震源深度类别",
+          "深度分组",
+          "深度档"
+        ],
+        "values": {
+          "Shallow": [
+            "浅源地震",
+            "浅源"
+          ],
+          "Intermediate": [
+            "中源地震",
+            "中源"
+          ],
+          "Deep": [
+            "深源地震",
+            "深源"
+          ]
+        }
+      },
+      "hemisphere": {
+        "label": "半球",
+        "column": "latitude_group",
+        "aliases": [
+          "所在半球",
+          "纬度分区"
+        ],
+        "values": {
+          "North": [
+            "北半球",
+            "北纬"
+          ],
+          "South": [
+            "南半球",
+            "南纬"
+          ],
+          "Equator": [
+            "赤道"
+          ]
+        }
+      }
+    },
+    "metrics": {
+      "events": {
+        "label": "地震次数",
+        "column": "event_id",
+        "aliases": [
+          "地震总次数",
+          "地震事件数",
+          "地震记录数",
+          "事件总数",
+          "地震数量"
+        ],
+        "op": "count"
+      },
+      "days_seen": {
+        "label": "有震天数",
+        "column": "event_day",
+        "aliases": [
+          "发生地震的天数",
+          "有记录天数"
+        ],
+        "op": "distinct"
+      },
+      "avg_mag": {
+        "label": "平均震级",
+        "column": "magnitude",
+        "aliases": [
+          "震级均值"
+        ],
+        "op": "avg"
+      },
+      "max_mag": {
+        "label": "最大震级",
+        "column": "magnitude",
+        "aliases": [
+          "最高震级",
+          "震级峰值"
+        ],
+        "op": "max"
+      },
+      "avg_depth": {
+        "label": "平均震源深度",
+        "column": "depth_km",
+        "aliases": [
+          "平均深度",
+          "震源深度均值"
+        ],
+        "op": "avg"
+      },
+      "min_depth": {
+        "label": "最小震源深度",
+        "column": "depth_km",
+        "aliases": [
+          "最浅震源深度",
+          "最小深度"
+        ],
+        "op": "min"
+      },
+      "max_depth": {
+        "label": "最大震源深度",
+        "column": "depth_km",
+        "aliases": [
+          "最深震源深度",
+          "最大深度"
+        ],
+        "op": "max"
+      }
+    },
+    "entity": {
+      "names": [
+        "地震",
+        "地震事件",
+        "地震记录"
+      ],
+      "count": "events"
+    },
+    "unavailable": {
+      "missing": {
+        "words": [
+          "死亡",
+          "伤亡",
+          "经济损失",
+          "海啸",
+          "烈度",
+          "人口",
+          "震感",
+          "伤者",
+          "受灾",
+          "灾害损失"
+        ],
+        "message": "目录中没有灾损、烈度或海啸报告。"
+      },
+      "unused": {
+        "words": [
+          "国家",
+          "城市",
+          "省份",
+          "地名",
+          "台站",
+          "断层",
+          "经纬度"
+        ],
+        "message": "当前统计表不提供这个分组。"
+      }
+    }
+  }
+}

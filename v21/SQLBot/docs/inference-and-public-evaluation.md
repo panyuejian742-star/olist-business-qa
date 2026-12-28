@@ -25,9 +25,9 @@ The adapter's default is still `legacy`, so profile selection is explicit.
 From the parent validation directory, start one adapter at a time:
 
 ```powershell
-$env:SQLBOT_VALIDATION_OUT = 'D:\AIProjects\outputs\SQLBot本地运行_20261024'
+$env:SQLBOT_VALIDATION_OUT = (Join-Path $env:LOCALAPPDATA 'olist-business-qa/SQLBot本地运行_20261024')
 $env:SQLBOT_INFERENCE_PROFILE = 'resident-embedding'
-& 'D:\AIProjects\zhiyan-agent\.venv\Scripts\python.exe' '.\model_runtime\serve_model.py'
+python '.\model_runtime\serve_model.py'
 ```
 
 The existing Python environment is only a dependency runtime; do not install
@@ -84,7 +84,7 @@ Run the existing tests first in a Python environment with pytest and SQLGlot:
 
 ```powershell
 python -m pytest tests/test_public_sql_evaluator.py tests/test_sql_reliability.py -q
-python tools/benchmark_public_sql.py --out 'D:\AIProjects\outputs\SQLBot推理加速与公开评测_20261024'
+python tools/benchmark_public_sql.py --out (Join-Path $env:LOCALAPPDATA 'olist-business-qa/SQLBot推理加速与公开评测_20261024')
 ```
 
 The external `prepare_public_benchmark.py` freezes source data and selection.

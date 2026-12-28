@@ -90,8 +90,8 @@ for new natural-language questions. Do not print or commit `validation.env`.
 To run the existing local model with the isolated adapter (foreground command):
 
 ```powershell
-$env:SQLBOT_VALIDATION_OUT = 'D:\AIProjects\outputs\SQLBot可靠性优化_20261023'
-& 'D:\AIProjects\zhiyan-agent\.venv\Scripts\python.exe' '.\model_runtime\serve_model.py'
+$env:SQLBOT_VALIDATION_OUT = (Join-Path $env:LOCALAPPDATA 'olist-business-qa/SQLBot可靠性优化_20261023')
+python '.\model_runtime\serve_model.py'
 ```
 
 Wait for `MODEL_READY`. The adapter reads its existing key from the private

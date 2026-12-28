@@ -7,7 +7,7 @@
 在固定源码包根目录运行：
 
 ```powershell
-.\Start-Clean.ps1 -PythonPath 'D:\conda_envs\zhiyan\python.exe' -StateDirectory 'D:\AIProjects\work\system_validation\deploy-private\my-clean' -DataDirectory 'D:\AIProjects\outputs\SQLBot电商业务配置_20261025\data' -ModelEnvFile 'D:\AIProjects\work\system_validation\validation.env' -Project 'sqlbot-clean-local'
+.\Start-Clean.ps1 -PythonPath (Get-Command python).Source -StateDirectory (Join-Path $env:LOCALAPPDATA 'olist-business-qa\state') -DataDirectory (Join-Path $env:LOCALAPPDATA 'olist-business-qa\olist-csv') -ModelEnvFile (Join-Path $env:LOCALAPPDATA 'olist-business-qa\model.env') -Project 'sqlbot-clean-local'
 ```
 
 StateDirectory 必须在 SQLBot 源码目录之外，初次使用为空目录。里面包含新生成的数据库、只读账号、管理员密码、令牌和资源归属状态；不要复制、提交或分享此目录。脚本不会读取旧客户端状态，不克隆旧数据库。只复用外部模型接口密钥。新项目容器与四个数据卷均单独命名，默认本机端口 18810/18811，可用 Port/McpPort 参数更改。原 18800/18801 与旧数据卷不受影响。
@@ -21,7 +21,7 @@ DataDirectory 包含固定 revision `d9e49802f3e92d09ee94ab9ccc5e457f207a8959` �
 验收不需要安装主机第三方依赖，示例：
 
 ```powershell
-& 'D:\conda_envs\zhiyan\python.exe' -S .\SQLBot\tools\local_deploy\acceptance.py --state-dir 'D:\AIProjects\work\system_validation\deploy-private\my-clean' --output-dir 'D:\AIProjects\outputs\SQLBot-clean-check-1'
+python -S .\SQLBot\tools\local_deploy\acceptance.py --state-dir (Join-Path $env:LOCALAPPDATA 'olist-business-qa\state') --output-dir (Join-Path $env:LOCALAPPDATA 'olist-business-qa/SQLBot-clean-check-1')
 ```
 
 执行 81 条业务公式核对、15 条已公开问答（13 数值＋2 澄清）、Excel 实际单元格比较、向量与源码绑定、只读账号权限验证。严格评分器复用固定源码并在隔离容器执行；参考数据不进入模型请求。输出使用新目录，保存 SQL、模型审计、事件和原始结果；若已有 started 而没有完整结果，停止并要求先核对实际会话。复放不是新的未见集成绩。

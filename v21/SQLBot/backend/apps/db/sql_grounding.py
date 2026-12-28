@@ -9,6 +9,7 @@ from dataclasses import dataclass
 import sqlglot
 from sqlglot import exp
 from sqlglot.dialects import Dialect
+from sqlglot.optimizer.normalize_identifiers import normalize_identifiers
 from sqlglot.optimizer.qualify import qualify
 from sqlglot.optimizer.scope import Scope, traverse_scope
 from sqlglot.schema import MappingSchema
@@ -81,6 +82,67 @@ def _ownership_hint(tree,catalog):
     return '\n字段所属基础表（不是自动关联建议）：\n'+'\n'.join(hints) if hints else ''
 
 
+def _sqlite_natural_columns(source, mapping, default_db):
+    if isinstance(source, Scope) and isinstance(source.expression, exp.Select):
+        # Use projected names, including a CTE's explicit column aliases.
+        # Only a lone unmodified * on one base table can inherit all names.
+        outputs = source.expression.selects
+        if (len(outputs) == 1 and isinstance(outputs[0], exp.Star) and not any(outputs[0].args.values())
+                and not source.outer_columns and len(source.selected_sources) == 1):
+            _, source = next(iter(source.selected_sources.values()))
+        elif all(isinstance(item, (exp.Column, exp.Alias)) and not item.is_star for item in outputs):
+            names = source.outer_columns or [item.output_name for item in outputs]
+            if len(names) == len(outputs) == len(set(names)) and all(names):
+                return names
+    if isinstance(source, exp.Table) and isinstance(source.this, exp.Identifier):
+        table = source.copy()
+        if not table.db:
+            table.set('db', exp.to_identifier(default_db))
+        return mapping.column_names(table)
+    return None
+
+
+def _bind_sqlite_natural_joins(tree, mapping, default_db):
+    """Expose SQLite's implicit USING keys to SQLGlot on the validation copy."""
+    normalize_identifiers(tree, dialect='sqlite')
+    for scope in traverse_scope(tree):
+        select = scope.expression
+        joins = select.args.get('joins') or []
+        natural = [join for join in joins if join.method == 'NATURAL']
+        if not natural:
+            continue
+        if any(join.args.get('on') is not None or join.args.get('using') for join in natural):
+            raise SQLGroundingError('SQLite 的 NATURAL JOIN 不能同时指定 ON 或 USING。')
+        first = select.args.get('from_')
+        if not first:
+            continue
+        inputs = [first.this, *(join.this for join in joins)]
+        columns = [_sqlite_natural_columns(scope.sources.get(node.alias_or_name), mapping, default_db)
+                   for node in inputs]
+        if not all(columns):
+            continue
+        # SQLGlot can replace every bare USING key in a scope with COALESCE.
+        # An ON join still contributes a separate column, even if a later
+        # natural join merges its right-hand key with one of the left keys.
+        left = set(columns[0])
+        ambiguous = set()
+        for join, right in zip(joins, columns[1:]):
+            if join.method == 'NATURAL':
+                shared = [exp.to_identifier(name, quoted=True) for name in right if name in left]
+                if not shared:
+                    raise SQLGroundingError('NATURAL JOIN 没有公共字段，确需笛卡尔积时使用显式 CROSS JOIN。')
+                join.set('method', None)
+                join.set('using', shared)
+            else:
+                using = {key.name for key in join.args.get('using') or []}
+                ambiguous.update(left.intersection(right) - using)
+            left.update(right)
+        if ambiguous:
+            for column in scope.columns:
+                if not column.table and column.name in ambiguous:
+                    raise sqlglot.errors.OptimizeError(f"Ambiguous column '{column.name}'")
+
+
 def _validate_join_predicates(tree):
     for scope in traverse_scope(tree):
         select=scope.expression
@@ -119,10 +181,15 @@ def validate_sql_grounding(sql,schema,dialect=None):
                 for timestamp,literal in [(left,right),(right,left)]:
                     if isinstance(timestamp,(exp.TimestampTrunc,exp.DateTrunc)) and isinstance(literal,exp.Literal) and literal.is_string and re.fullmatch(r'\d{4}-\d{2}',literal.this):
                         raise SQLGroundingError('PostgreSQL 的日期/时间截断结果不能与不完整 YYYY-MM 日期直接比较；使用完整可解析日期或半开区间。若字段是 TEXT 年月，保留其文本格式，不要盲目转换。')
-        for join in tree.find_all(exp.Join):
+        validation = tree.copy()
+        has_natural = False
+        for join in validation.find_all(exp.Join):
             join.meta['explicit_cartesian']=join.kind.upper()=='CROSS'
+            has_natural = has_natural or join.method == 'NATURAL'
         mapping=catalog.mapping(dialect)
-        bound=qualify(tree.copy(),dialect=dialect,schema=mapping,db=catalog.default_db,
+        if dialect == 'sqlite' and has_natural:
+            _bind_sqlite_natural_joins(validation, mapping, catalog.default_db)
+        bound=qualify(validation,dialect=dialect,schema=mapping,db=catalog.default_db,
                       infer_schema=False,validate_qualify_columns=True)
         for scope in traverse_scope(bound):
             for _,source in scope.selected_sources.values():

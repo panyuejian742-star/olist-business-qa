@@ -1035,6 +1035,306 @@ def test_unresolved_payment_record_quantifiers_do_not_become_order_exclusions(co
         m.resolve_scope(f'2017年1月{condition}的已送达订单数。', [], CAT)
 
 
+@pytest.mark.parametrize('anchor, followup', [
+    ('2017年2月', '那上个月呢？'),
+    ('2016年12月', '那么，下个月呢？'),
+    ('2018年1月', '去年同期呢？'),
+    ('2018-01', '那上年同月呢？'),
+    ('2017年12月', '那同年1月份呢？'),
+    ('2017年9月', '同年01月呢？'),
+    ('2017年6月', '换成同年1月呢？'),
+])
+def test_month_followup_preserves_confirmed_population_and_metric(filtered_db, anchor, followup):
+    first = f'{anchor}SP州，订单支付总额超过100BRL的已送达订单有多少单？'
+    rows, sql, scope = filtered_execute(filtered_db, followup, 'payments', [first])
+    assert rows == [(1,)] and scope['period'] == ['2017-01', '2017-02']
+    assert "order_payment_total_brl > 100" in sql and "order_status = 'delivered'" in sql
+    assert "customer_state = 'SP'" in sql
+
+
+@pytest.mark.parametrize('question', ['换成下个月的商品成交额', '那下个月的商品成交额呢？'])
+def test_month_followup_rollover_and_next_turn_change_the_measure(filtered_db, question):
+    first = '2016年12月SP州，订单支付总额超过100BRL的已送达订单数。'
+    rows, _, scope = filtered_execute(filtered_db, question, 'orders', [first])
+    assert rows == [(100,)] and scope['period'] == ['2017-01','2017-02']
+    rows, sql, scope = filtered_execute(filtered_db, '那上个月呢？', 'orders', [first, question])
+    assert rows == [(None,)] and scope['period'] == ['2016-12','2017-01']
+    assert 'SUM(order_goods_total_brl)' in sql and 'order_payment_total_brl > 100' in sql
+
+
+def test_month_followup_named_month_uses_latest_derived_year_and_full_history(filtered_db):
+    first = '2018年3月SP州，订单支付总额超过100BRL的已送达订单数。'
+    sequence = [first, '去年同期呢？', '那同年12月份呢？', '那上个月呢？', '那商品成交额呢？']
+    rows, _, scope = filtered_execute(filtered_db, '那同年1月份呢？', 'payments', sequence)
+    assert rows == [(100,)] and scope['period'] == ['2017-01', '2017-02']
+    assert m.resolve_scope('那同年12月份呢？', [first], CAT)['period'] == ['2018-12', '2019-01']
+    assert m.resolve_scope('那同年12月份呢？', sequence[:2], CAT)['period'] == ['2017-12', '2018-01']
+
+
+def test_month_followup_changes_output_after_month_and_retains_delivery_month(filtered_db):
+    first = '2018年2月SP州，按实际送达日期统计订单支付总额超过100BRL的已送达订单数。'
+    rows, sql, scope = filtered_execute(filtered_db, '去年同期的商品成交额呢？', 'orders', [first])
+    assert rows == [(100,)] and scope['period'] == ['2017-02','2017-03']
+    assert "delivery_month >= '2017-02'" in sql and 'order_payment_total_brl > 100' in sql
+    rows, _, _ = filtered_execute(filtered_db, '那同年2月份的支付客单价呢？', 'orders', [first, '去年同期呢？'])
+    assert rows == [(120,)]
+
+
+@pytest.mark.parametrize('term, expected', [
+    ('已送达订单数', 2), ('订单有多少单', 3), ('支付总额', 190), ('商品成交额', 160), ('支付客单价', 95),
+])
+def test_month_followup_rejects_model_added_dimensions_or_wrong_measure(filtered_db, term, expected):
+    followup = '上月呢？'
+    history = [f'2017年2月，{term}？']
+    scope = m.resolve_scope(followup, history, CAT)
+    raw = '{"metrics":["buyers"],"dimensions":["state"],"top":1,"sort_by":"buyers"}'
+    sql = m.compile_plan(m.parse_plan(raw, CAT, scope), scope, CAT)['sql']
+    assert filtered_db.execute(sqlglot.transpile(sql, read='postgres', write='sqlite')[0]).fetchall() == [(expected,)]
+    assert 'GROUP BY' not in sql and 'LIMIT' not in sql
+
+
+def test_month_followup_changes_measure_in_a_short_unfiltered_request(filtered_db):
+    history = ['2017年2月支付总额是多少？']
+    rows, _, _ = filtered_execute(filtered_db, '那上个月的已送达订单数呢？', 'orders', history)
+    assert rows == [(2,)]
+
+
+def test_month_followup_preserves_payment_count_grain(mixed_payment_db):
+    history = ['2017年2月SP州，使用代金券支付的已送达订单数。', '那支付了多少笔？']
+    rows, sql, _ = filtered_execute(mixed_payment_db, '上个月呢？', 'orders', history)
+    assert rows == [(1,)] and 'COUNT(*) AS payment_records' in sql and "payment_type = 'voucher'" in sql
+
+
+@pytest.mark.parametrize('question', [
+    '那上个月呢？', '下个月的商品成交额呢？', '去年同期呢？', '那12月份呢？',
+])
+@pytest.mark.parametrize('history', [[], ['2017年第一季度订单数'], ['2017年2月6日订单数'], ['全部历史订单数']])
+def test_month_followup_requires_a_confirmed_single_month(question, history):
+    with pytest.raises(m.MetricPlanError):
+        m.resolve_scope(question, history, CAT)
+
+
+@pytest.mark.parametrize('history', [
+    ['2017年2月，支付总额和商品成交额分别是多少？'],
+    ['2017年2月按客户州统计支付总额。'],
+    ['2017年2月商品成交额最高的5个客户州。'],
+    ['2017年2月订单数。', '2017年3月净利润多少？'],
+    ['2017年2月订单数。', '去年同期增长多少？'],
+    ['2017年2月订单数。', '那13月份呢？'],
+    ['2017年2月订单数。', '那上个月和下个月呢？'],
+])
+def test_month_followup_does_not_choose_between_ambiguous_or_stale_outputs(history):
+    with pytest.raises(m.MetricPlanError):
+        m.resolve_scope('那上个月呢？', history, CAT)
+
+
+@pytest.mark.parametrize('question', [
+    '去年同期增长率呢？', '那比去年同期增长了多少？', '那同比呢？', '上月环比呢？', '上个月和去年同期对比。',
+    '去年同期和上月呢？', '那12月和1月呢？', '那上个月初呢？', '那本月呢？', '那去年呢？', '那13月份呢？',
+    '那上个月到本月的商品成交额？', '今年同期呢？', '上个月和2017年11月的订单数。',
+])
+def test_month_followup_refuses_comparisons_or_incomplete_ranges(question):
+    with pytest.raises(m.MetricPlanError):
+        m.resolve_scope(question, ['2018年1月RJ州支付总额'], CAT)
+
+
+@pytest.mark.parametrize('question', [
+    '那十二月份呢？', '上个月之前的订单数', '上个月的前3天商品成交额呢？', '从上月开始的订单数',
+    '比去年同期多多少单？', '去年同期支付总额变化多少？', '上个月的商品成交额增加了多少？',
+    '那上个月和12月份呢？', '那下个季度呢？', '那上个月或者上上个月呢？',
+])
+def test_month_followup_cannot_truncate_unknown_range_or_comparison(question):
+    with pytest.raises(m.MetricPlanError):
+        m.resolve_scope(question, ['2018年1月RJ州支付总额'], CAT)
+
+
+@pytest.mark.parametrize('question', ['那2017年1月呢？', '换成2017年1月呢？', '那2017-01呢？'])
+def test_month_followup_explicit_year_corrects_month_without_dropping_filters(filtered_db, question):
+    history = ['2018年1月SP州，订单支付总额超过100BRL的已送达订单数。']
+    rows, sql, _ = filtered_execute(filtered_db, question, 'payments', history)
+    assert rows == [(1,)] and 'order_payment_total_brl > 100' in sql
+
+
+def test_month_followup_rejects_invalid_state_attached_to_iso_month():
+    with pytest.raises(m.MetricPlanError, match='州'):
+        m.resolve_scope('上个月呢？', ['2017-02XX州订单数'], CAT)
+
+
+@pytest.mark.parametrize('text, corrected, following', [
+    ('那12月份呢？', 1, 0), ('换成7月呢？', 1, 0), ('12月呢？', 1, 0),
+    # Only the date is missing. Correcting it keeps an explicitly named new
+    # output, including SUM's NULL rather than COUNT's 0 for an empty month.
+    ('那 7 月的商品成交额呢？', 100, None),
+])
+def test_month_followup_does_not_guess_the_year_or_reuse_stale_anchor(filtered_db, text, corrected, following):
+    first = '2018年1月SP州，订单支付总额超过100BRL的已送达订单数。'
+    with pytest.raises(m.MetricPlanError, match='年份|年月'):
+        m.resolve_scope(text, [first], CAT)
+    history = [first, text]
+    for followup in ['下个月呢？', '去年同期呢？', '那同年2月呢？', '那商品成交额呢？']:
+        with pytest.raises(m.MetricPlanError):
+            m.resolve_scope(followup, history, CAT)
+    rows, sql, _ = filtered_execute(filtered_db, '2017年1月', 'payments', history)
+    assert rows == [(corrected,)] and 'order_payment_total_brl > 100' in sql
+    rows, _, scope = filtered_execute(filtered_db, '那下个月呢？', 'payments', history + ['2017年1月'])
+    assert rows == [(following,)] and scope['period'] == ['2017-02','2017-03']
+
+
+@pytest.mark.parametrize('start, question, count, state_filter', [
+    ('排除SC州', '上个月呢？', 2, "customer_state <> 'SC'"),
+    ('排除SC州', '那上个月全部州呢？', 3, None),
+    ('SP州', '换成GO州，上个月呢？', 1, "customer_state = 'GO'"),
+    ('SP州', '那上个月换成GO州呢？', 1, "customer_state = 'GO'"),
+    ('SP州', '那上个月排除SC州呢？', 2, "customer_state <> 'SC'"),
+    ('SP州', '那上个月不限客户州呢？', 3, None),
+])
+def test_month_followup_retains_predicates_after_region_change(filtered_db, start, question, count, state_filter):
+    filtered_db.executemany('INSERT INTO business.order_metrics(order_month,customer_state,delivered_flag,'
+        "order_status,order_payment_total_brl) VALUES('2017-01',?,1,'delivered',?)",
+        [('SC',150),('GO',130),('GO',30)])
+    first = f'2017年2月{start}，订单支付总额超过100BRL的已送达订单数。'
+    rows, sql, _ = filtered_execute(filtered_db, question, 'payments', [first])
+    assert rows == [(count,)] and 'order_payment_total_brl > 100' in sql
+    assert (state_filter in sql) if state_filter else ('customer_state' not in sql)
+    rows, _, _ = filtered_execute(filtered_db, '那支付总额呢？', 'orders', [first, question])
+    assert rows == [({1:130,2:250,3:400}[count],)]
+
+
+def test_month_followup_cannot_apply_a_delivered_threshold_to_all_statuses():
+    first = '2018年1月SP州，订单支付总额超过100BRL的已送达订单数。'
+    with pytest.raises(m.MetricPlanError, match='状态'):
+        m.resolve_scope('去年同期全部状态订单数呢？', [first], CAT)
+
+
+@pytest.mark.parametrize('region, count, expectation', [
+    ('那全部州呢？', 2, None), ('那换成GO州呢？', 1, "customer_state = 'GO'"),
+    ('排除SC州呢？', 2, "customer_state <> 'SC'"),
+])
+def test_month_followup_region_only_turn_keeps_the_derived_month(filtered_db, region, count, expectation):
+    filtered_db.execute("INSERT INTO business.order_metrics(order_month,customer_state,delivered_flag,"
+        "order_status,order_payment_total_brl) VALUES('2017-01','GO',1,'delivered',130)")
+    history = ['2017年2月SP州，订单支付总额超过100BRL的已送达订单数。', '那上个月呢？']
+    rows, sql, scope = filtered_execute(filtered_db, region, 'payments', history)
+    assert rows == [(count,)] and scope['period'] == ['2017-01','2017-02']
+    assert (expectation in sql) if expectation else ('customer_state' not in sql)
+    rows, sql, scope = filtered_execute(filtered_db, '那下个月呢？', 'payments', history + [region])
+    assert rows == [(0,)] and 'order_payment_total_brl > 100' in sql
+    assert (expectation in sql) if expectation else ('customer_state' not in sql)
+
+
+@pytest.mark.parametrize('question', ['那上个月，其他条件不变呢？', '那上个月，改到SP州，其他不变呢？'])
+def test_month_followup_with_explicit_reuse_cue(filtered_db, question):
+    history = ['2017年2月SP州，订单支付总额超过100BRL的已送达订单数。']
+    assert filtered_execute(filtered_db, question, 'payments', history)[0] == [(1,)]
+
+
+@pytest.mark.parametrize('question, period', [
+    ('截至2018年5月的最近三月商品额', ['2018-03', '2018-06']),
+    ('最近三月订单数', ['2018-03', '2018-06']),
+    ('2017年2月当月订单数', ['2017-02', '2017-03']),
+    ('那 2017 年 2 月呢？', ['2017-02', '2017-03']),
+])
+def test_month_followup_preserves_explicit_month_and_recent_window(question, period):
+    assert m.resolve_scope(question, ['2018年5月订单数'], CAT)['period'] == period
+
+
+@pytest.mark.parametrize('question', [
+    '上个月商品成交额占比呢？', '去年同期的订单数怎么变？', '上个月订单数变多了吗？', '那上个月和本月相比呢？',
+])
+def test_month_followup_cannot_replace_an_undefined_change_with_a_scalar(question):
+    with pytest.raises(m.MetricPlanError):
+        m.resolve_scope(question, ['2017年1月商品成交额'], CAT)
+
+
+
+@pytest.mark.parametrize('unit', ['BRL', ' brl', '巴西雷亚尔', '雷亚尔'])
+def test_followup_brl_unit_preserves_amount_threshold_across_turns(filtered_db, unit):
+    first = '2017年1月SP州，订单支付总额超过100BRL的已送达订单有多少单？'
+    second = f'那商品成交额是多少{unit}？'
+    assert filtered_execute(filtered_db, second, 'gmv', [first])[0] == [(100,)]
+    assert filtered_execute(filtered_db, '那支付客单价呢？', 'aov', [first, second])[0] == [(120,)]
+
+
+@pytest.mark.parametrize('unit', ['美元', 'USD', 'EUR', '英镑', 'GBP'])
+def test_followup_brl_unit_is_not_a_conversion_request(filtered_db, unit):
+    first = '2017年1月SP州，订单支付总额超过100BRL的已送达订单有多少单？'
+    with pytest.raises(m.MetricPlanError, match='币种|换算|BRL'):
+        filtered_execute(filtered_db, f'那商品成交额是多少{unit}？', 'gmv', [first])
+
+
+def test_followup_brl_unit_shorthand_keeps_only_monetary_request(filtered_db):
+    first = '2017年1月SP州，订单支付总额超过100BRL的已送达订单数。'
+    assert filtered_execute(filtered_db, '那商品成交额多少 BRL？', 'gmv', [first])[0] == [(100,)]
+    with pytest.raises(m.MetricPlanError, match='金额|币种|BRL'):
+        filtered_execute(filtered_db, '那订单数是多少BRL？', 'orders', [first])
+
+
+@pytest.mark.parametrize('followup', ['那支付了多少笔？', '那么，付款了几笔呢？', '那一共支付了多少笔？'])
+def test_payment_verb_followup_keeps_voucher_rows(mixed_payment_db, followup):
+    first = '2017年1月SP州，使用代金券支付的已送达订单数。'
+    mixed_payment_db.execute("INSERT INTO business.delivered_payments VALUES('2017-01','SP','voucher',7,'O2')")
+    assert filtered_execute(mixed_payment_db, followup, 'orders', [first])[0] == [(2,)]
+    assert filtered_execute(mixed_payment_db, '那支付记录金额合计呢？', 'payments', [first, followup])[0] == [(17,)]
+
+
+@pytest.mark.parametrize('raw', [
+    '{"metrics":["payment_records"],"dimensions":["state"],"top":5,"sort_by":"payment_records"}',
+    '{"metrics":["orders"],"dimensions":[]}',
+])
+def test_payment_record_ranking_preserves_requested_limit_and_dimension(mixed_payment_db, raw):
+    mixed_payment_db.executemany(
+        'INSERT INTO business.delivered_payments VALUES(?,?,?,?,?)',
+        [('2017-01', state, 'boleto', 20, state) for state in ('BA', 'RJ', 'MG', 'MG', 'RS', 'SC')])
+    question = '2017年1月，已送达订单中，支付记录笔数最多的5个客户州。'
+    scope = m.resolve_scope(question, [], CAT)
+    sql = m.compile_plan(m.parse_plan(raw, CAT, scope), scope, CAT)['sql']
+    rows = mixed_payment_db.execute(sqlglot.transpile(sql, read='postgres', write='sqlite')[0]).fetchall()
+    assert rows == [('SP', 7), ('MG', 2), ('BA', 1), ('RJ', 1), ('RS', 1)]
+
+
+@pytest.mark.parametrize('suffix', [
+    '最多的客户州', '最少的5个客户州', '最多的5个客户州，按支付记录笔数升序', '最多3笔的订单数',
+    '最多的5个客户州，按支付方式分组', '最多的5个客户州，按支付金额降序',
+])
+def test_payment_record_ranking_clarifies_unsupported_scope(suffix):
+    with pytest.raises(m.MetricPlanError):
+        m.resolve_scope('2017年1月已送达订单中，支付记录笔数' + suffix, [], CAT)
+
+
+@pytest.mark.parametrize('group', ['每州', '每个月', '各州内'])
+def test_payment_record_ranking_cannot_flatten_each_groups_leaders(group):
+    question = f'2017年已送达订单中，{group}支付记录笔数最多的5个支付方式。'
+    with pytest.raises(m.MetricPlanError, match='组内|全局'):
+        m.resolve_scope(question, [], CAT)
+
+
+def test_payment_record_ranking_followup_preserves_type_and_changes_grouping(mixed_payment_db):
+    first = '2017年1月使用代金券支付的已送达订单数。'
+    second = '那支付记录笔数最多的两个客户州呢？'
+    mixed_payment_db.executemany('INSERT INTO business.delivered_payments VALUES(?,?,?,?,?)', [
+        ('2017-01', state, 'voucher', 20, state) for state in ('BA', 'RJ', 'RJ')])
+    rows, _, _ = filtered_execute(mixed_payment_db, second, 'orders', [first])
+    assert rows == [('RJ', 2), ('BA', 1)]
+
+
+def test_payment_record_ranking_is_not_changed_by_showing_another_metric(mixed_payment_db):
+    mixed_payment_db.execute("INSERT INTO business.delivered_payments VALUES('2017-01','MG','voucher',900,'O7')")
+    question = '2017年1月已送达订单中，支付记录笔数最多的1个客户州，返回支付记录笔数和支付记录金额合计。'
+    scope = m.resolve_scope(question, [], CAT)
+    raw = '{"metrics":["payment_records","payments"],"dimensions":["state"],"top":1,"sort_by":"payments"}'
+    sql = m.compile_plan(m.parse_plan(raw, CAT, scope), scope, CAT)['sql']
+    rows = mixed_payment_db.execute(sqlglot.transpile(sql, read='postgres', write='sqlite')[0]).fetchall()
+    assert rows == [('SP', 7, 290)]
+    with pytest.raises(m.MetricPlanError, match='排名|排序'):
+        m.resolve_scope('2017年1月已送达订单中，支付记录笔数和支付记录金额合计最多的1个客户州。', [], CAT)
+
+
+def test_payment_verb_followup_ambiguous_order_unit(mixed_payment_db):
+    first = '2017年1月SP州，使用代金券支付的已送达订单数。'
+    with pytest.raises(m.MetricPlanError, match='笔数|订单数'):
+        filtered_execute(mixed_payment_db, '那支付了多少笔订单？', 'orders', [first])
+
+
 def test_followup_counts_distinct_orders_with_matching_non_card_records(mixed_payment_db):
     first = '2017年1月已送达订单中，不使用信用卡的支付记录金额合计。'
     second = '沿用筛选条件，查询订单数。'
@@ -1313,3 +1613,192 @@ def test_or_group_injection_and_enum_or_are_not_accepted():
         [{'field':'order_payment_total','op':'gt','value':'1'}],
     ]:
         with pytest.raises(m.MetricPlanError):m.compile_plan(plan(['orders']),{**scope,'or_filters':group},CAT)
+
+
+@pytest.mark.parametrize('question, metric, expected', [
+    ('那商品成交额呢？', 'gmv', 100),
+    ('那支付客单价呢？', 'aov', 120),
+    ('那成交买家去重数呢？', 'buyers', 1),
+])
+def test_short_metric_switch_retains_order_threshold(filtered_db, question, metric, expected):
+    filtered_db.execute("UPDATE business.order_metrics SET delivered_buyer_unique_id='C' WHERE order_payment_total_brl=70")
+    first = '2017年1月SP州，订单支付总额超过100 BRL的已送达订单数。'
+    assert filtered_execute(filtered_db, question, metric, [first])[0] == [(expected,)]
+    assert filtered_execute(filtered_db, '那支付总额呢？', 'payments', [first, question])[0] == [(120,)]
+
+
+def test_metric_switch_keeps_record_exclusion_even_with_grouping(mixed_payment_db):
+    first = '2017年1月SP州，有非信用卡支付记录的已送达订单数。'
+    assert filtered_execute(mixed_payment_db, '那单笔支付金额合计呢？', 'payments', [first])[0] == [(110,)]
+    rows, _, _ = filtered_execute(mixed_payment_db, '那按支付方式统计支付记录金额呢？', 'payments', [first])
+    assert sorted(rows) == [('boleto', 100), ('voucher', 10)]
+
+
+def test_metric_switch_does_not_relax_cancel_rate_denominator(filtered_db):
+    first = '2017年1月SP州，订单支付总额超过100 BRL的已送达订单数。'
+    with pytest.raises(m.MetricPlanError, match='分母'):
+        filtered_execute(filtered_db, '那订单取消率呢？', 'cancel_rate', [first])
+    # A new, self-contained question must not inherit an old threshold.
+    assert filtered_execute(filtered_db, '2017年1月SP州商品成交额', 'gmv', [first])[0] == [(160,)]
+
+
+@pytest.mark.parametrize('question, wrong, expected', [
+    ('2017年1月已送达订单数和商品成交额分别是多少？', ['gmv'], [(2, 160)]),
+    ('2017年1月按顺序返回商品成交额、支付总额。', ['payments', 'gmv'], [(160, 190)]),
+])
+def test_two_named_metrics_override_incomplete_or_reversed_plan(filtered_db, question, wrong, expected):
+    scope = m.resolve_scope(question, [], CAT)
+    parsed = m.parse_plan(json.dumps(dict(metrics=wrong, dimensions=[])), CAT, scope)
+    sql = m.compile_plan(parsed, scope, CAT)['sql']
+    assert filtered_db.execute(sqlglot.transpile(sql, read='postgres', write='sqlite')[0]).fetchall() == expected
+
+
+@pytest.mark.parametrize('question, expected', [
+    ('2017年1月SP州，已送达订单的支付记录笔数。', 7),
+    ('2017年1月SP州，已送达订单中有多少笔信用卡支付记录？', 3),
+    ('2017年1月SP州，已送达订单的非信用卡支付记录有多少笔？', 4),
+    ('2017年1月SP州，单笔支付金额至少60 BRL的已送达支付记录有多少笔？', 3),
+    ('2017年1月SP州，单笔支付金额超过80 BRL的已送达支付记录有多少笔？', 0),
+])
+def test_payment_row_count_never_counts_distinct_orders(mixed_payment_db, question, expected):
+    rows, _, _ = filtered_execute(mixed_payment_db, question, 'orders')
+    assert rows == [(expected,)]
+
+
+@pytest.mark.parametrize('condition, count, amount, orders', [
+    ('有非信用卡支付记录', 4, 110, 3),
+    ('没有信用卡支付记录', 2, 80, 2),
+])
+def test_payment_row_count_and_sum_use_same_cohort(mixed_payment_db, condition, count, amount, orders):
+    first = f'2017年1月SP州，{condition}的已送达订单数。'
+    second = '那支付记录笔数和支付记录金额合计呢？'
+    assert filtered_execute(mixed_payment_db, second, 'payments', [first])[0] == [(count, amount)]
+    assert filtered_execute(mixed_payment_db, '那订单数呢？', 'orders', [first, second])[0] == [(orders,)]
+
+
+def test_payment_row_count_origin_keeps_mixed_orders(mixed_payment_db):
+    first = '2017年1月已送达订单中，非信用卡支付记录有多少笔？'
+    assert filtered_execute(mixed_payment_db, '那订单数呢？', 'orders', [first])[0] == [(3,)]
+    assert filtered_execute(mixed_payment_db, '那支付记录金额合计呢？', 'payments', [first])[0] == [(110,)]
+
+
+def test_payment_row_count_supports_grouping_and_keeps_table_metadata(mixed_payment_db):
+    q = '2017年1月，按支付方式统计已送达支付记录笔数。'
+    rows, sql, _ = filtered_execute(mixed_payment_db, q, 'payments')
+    assert sorted(rows) == [('boleto', 3), ('credit_card', 3), ('voucher', 1)]
+    cursor = mixed_payment_db.execute(sqlglot.transpile(sql, read='postgres', write='sqlite')[0])
+    table = m.metric_table({'fields': [d[0] for d in cursor.description]}, CAT)
+    assert '笔数' in table['columns'][1]['name']
+
+
+@pytest.mark.parametrize('question', [
+    '2017年1月，已送达订单中只用信用卡支付的订单数。',
+    '2017年1月，已送达订单中仅使用信用卡的订单数。',
+    '2017年1月，已送达订单中只有信用卡支付的订单数。',
+    '2017年1月，已送达订单中信用卡支付记录的平均金额。',
+    '2017年1月，全部状态的支付记录有多少笔？',
+    '2017年1月，按实际送达日期统计已送达支付记录笔数。',
+    '2017年1月，已送达信用卡支付记录有多少笔订单？',
+])
+def test_unsupported_payment_row_count_scope_must_clarify(mixed_payment_db, question):
+    with pytest.raises(m.MetricPlanError):
+        filtered_execute(mixed_payment_db, question, 'orders')
+
+
+@pytest.mark.parametrize('bounds', [
+    '订单支付总额大于100且订单支付总额不超过100',
+    '订单支付总额大于100且订单支付总额低于50',
+    '订单支付总额等于50且订单支付总额不等于50.00',
+    '（订单支付总额低于60或超过100）且订单支付总额等于80',
+])
+def test_impossible_amount_range_is_not_reported_as_no_sales(bounds):
+    with pytest.raises(m.MetricPlanError, match='金额'):
+        m.resolve_scope('2017年1月' + bounds + '的已送达订单数。', [], CAT)
+
+
+def test_impossible_amount_followup_uses_effective_bounds(filtered_db):
+    first = '2017年1月已送达订单中，单笔支付金额大于50 BRL，查询支付记录金额合计。'
+    bad = '追加单笔支付金额不超过50 BRL，查询已送达支付记录金额合计。'
+    with pytest.raises(m.MetricPlanError, match='金额'):
+        filtered_execute(filtered_db, bad, 'payments', [first])
+    good = '改为单笔支付金额不超过50 BRL，查询已送达支付记录金额合计。'
+    assert filtered_execute(filtered_db, good, 'payments', [first])[0] == [(50,)]
+
+
+def test_impossible_amount_check_keeps_valid_or_branch_and_singleton(filtered_db):
+    question = '2017年1月（订单支付总额低于60或超过100）且订单支付总额等于120的已送达订单数。'
+    assert filtered_execute(filtered_db, question)[0] == [(1,)]
+    question = '2017年1月订单支付总额至少70且订单支付总额不超过70的已送达订单数。'
+    assert filtered_execute(filtered_db, question)[0] == [(1,)]
+
+
+def test_conflicting_state_exclusion_cannot_invert_the_selected_population(filtered_db):
+    first = '2017年1月SP州，已送达订单数。'
+    with pytest.raises(m.MetricPlanError, match='地区|州'):
+        filtered_execute(filtered_db, '追加排除SP州，查询已送达订单数。', 'delivered_orders', [first])
+    with pytest.raises(m.MetricPlanError, match='地区|州'):
+        m.resolve_scope('2017年1月SP州，客户州不等于SP的订单数。', [], CAT)
+    assert filtered_execute(filtered_db, '改为排除SP州，查询已送达订单数。', 'delivered_orders', [first])[0] == [(0,)]
+
+
+def test_delivered_subset_cannot_supply_cancellation_denominator(filtered_db):
+    with pytest.raises(m.MetricPlanError, match='分母'):
+        filtered_execute(filtered_db, '2017年1月已送达订单的订单取消率。', 'cancel_rate')
+    # Parallel totals have separate denominators. Do not globally filter to delivered.
+    rows, _, _ = filtered_execute(filtered_db, '2017年1月已送达订单数与取消率分别是多少？')
+    assert rows == [(2, pytest.approx(100 / 3))]
+
+
+def test_ambiguous_count_unit_after_payment_scope_needs_clarification(mixed_payment_db):
+    first = '2017年1月有非信用卡支付记录的已送达订单数。'
+    with pytest.raises(m.MetricPlanError, match='笔数|订单数'):
+        filtered_execute(mixed_payment_db, '那有多少笔呢？', 'orders', [first])
+
+
+@pytest.mark.parametrize('followup, expected', [
+    ('那商品成交额是多少？', [(100,)]),
+    ('那么，支付客单价是多少呢？', [(120,)]),
+    ('那商品成交额和支付总额分别是多少？', [(100, 120)]),
+    ('那成交客户数呢？', [(1,)]),
+])
+def test_amount_filter_survives_natural_metric_question_endings(filtered_db, followup, expected):
+    first = '2017年1月SP州，订单支付总额超过100的已送达订单数。'
+    assert filtered_execute(filtered_db, followup, 'orders', [first])[0] == expected
+
+
+@pytest.mark.parametrize('question, expected', [
+    ('2017年1月已送达订单中，有几笔支付？', [(7,)]),
+    ('2017年1月已送达订单中，支付记录有多少笔，合计金额是多少？', [(7, 290)]),
+    ('2017年1月已送达订单中，至少两笔支付记录的订单数是多少？', [(3,)]),
+    ('2017年1月已送达订单中有两笔以上支付记录的订单数量，不是分期数。', [(3,)]),
+    ('2017年1月支付记录笔数不少于2笔的已送达订单数。', [(3,)]),
+])
+def test_transaction_count_is_distinct_from_orders_with_multiple_payments(mixed_payment_db, question, expected):
+    # O1, O2 and O6 each have at least two payments. O5 has none.
+    mixed_payment_db.execute("UPDATE business.order_metrics SET multi_payment_delivered_flag=1 WHERE order_id IN ('O2','O6')")
+    assert filtered_execute(mixed_payment_db, question, 'orders')[0] == expected
+
+
+def test_payment_count_cannot_be_proposed_for_a_money_only_request():
+    scope = m.resolve_scope('2017年1月已送达订单中，按支付方式汇总支付金额。', [], CAT)
+    with pytest.raises(m.MetricPlanError, match='笔数'):
+        m.compile_plan(plan(['payment_records'], ['payment_type']), scope, CAT)
+
+
+def test_scalar_payment_count_and_sum_keep_empty_result_despite_model_group(mixed_payment_db):
+    question = '2017年1月已送达订单中，单笔支付金额超过100 BRL，查询支付记录笔数和支付记录金额合计。'
+    scope = m.resolve_scope(question, [], CAT)
+    proposal = '{"metrics":["payments"],"dimensions":["payment_type"]}'
+    sql = m.compile_plan(m.parse_plan(proposal, CAT, scope), scope, CAT)['sql']
+    assert mixed_payment_db.execute(sqlglot.transpile(sql, read='postgres', write='sqlite')[0]).fetchall() == [(0, None)]
+
+
+def test_scalar_payment_count_and_short_amount_share_previous_filter(mixed_payment_db):
+    first = '2017年1月有非信用卡支付记录的已送达订单数。'
+    assert filtered_execute(mixed_payment_db, '那支付记录笔数和金额合计呢？', 'orders', [first])[0] == [(4, 110)]
+
+
+@pytest.mark.parametrize('condition', ['支付记录有两笔', '恰好两笔支付记录', '支付记录笔数为3笔'])
+def test_exact_payment_multiplicity_is_not_the_at_least_two_measure(condition):
+    with pytest.raises(m.MetricPlanError, match='笔数'):
+        m.resolve_scope(f'2017年1月{condition}的已送达订单数。', [], CAT)

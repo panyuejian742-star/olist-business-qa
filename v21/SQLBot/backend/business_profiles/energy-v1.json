@@ -1,0 +1,216 @@
+{
+  "metric_catalog": {
+    "id": "energy-v1",
+    "kind": "fact-v1",
+    "schema": "energy",
+    "table": "meter_minutes",
+    "date": "sample_day",
+    "coverage": [
+      "2006-12-16",
+      "2010-11-27"
+    ],
+    "dimensions": {
+      "month": {
+        "label": "月份",
+        "column": "sample_month",
+        "aliases": [
+          "月",
+          "年月"
+        ]
+      },
+      "day": {
+        "label": "日期",
+        "column": "sample_day",
+        "aliases": [
+          "日",
+          "天"
+        ]
+      },
+      "hour": {
+        "label": "小时",
+        "column": "hour_no",
+        "aliases": [
+          "小时段",
+          "钟点",
+          "时刻"
+        ],
+        "range": [
+          0,
+          23
+        ],
+        "units": [
+          "点",
+          "时"
+        ]
+      },
+      "quality": {
+        "label": "采集状态",
+        "column": "is_valid",
+        "aliases": [
+          "数据质量"
+        ],
+        "values": {
+          "1": [
+            "有效读数",
+            "正常采集"
+          ],
+          "0": [
+            "缺测记录",
+            "缺失读数"
+          ]
+        }
+      }
+    },
+    "metrics": {
+      "kitchen": {
+        "label": "一号分表电量",
+        "column": "kitchen_wh",
+        "aliases": [
+          "厨房用电量",
+          "一号表电量",
+          "厨房电量"
+        ],
+        "op": "sum"
+      },
+      "laundry": {
+        "label": "二号分表电量",
+        "column": "laundry_wh",
+        "aliases": [
+          "洗衣房用电量",
+          "二号表电量",
+          "洗衣房电量"
+        ],
+        "op": "sum"
+      },
+      "climate": {
+        "label": "三号分表电量",
+        "column": "climate_wh",
+        "aliases": [
+          "三号表电量",
+          "热水器和空调电量"
+        ],
+        "op": "sum"
+      },
+      "sub_energy": {
+        "label": "分表合计电量",
+        "column": "sum_wh",
+        "aliases": [
+          "三个分表总电量",
+          "分表总电量",
+          "分表用电量"
+        ],
+        "op": "sum"
+      },
+      "kitchen_pct": {
+        "label": "厨房电量占比",
+        "column": "kitchen_wh",
+        "aliases": [
+          "一号分表电量占比",
+          "厨房占分表总电量的比例"
+        ],
+        "op": "percent",
+        "denominator": "sum_wh"
+      },
+      "mean_kw": {
+        "label": "平均有功功率",
+        "column": "active_kw",
+        "aliases": [
+          "平均功率",
+          "有功功率均值"
+        ],
+        "op": "avg"
+      },
+      "peak_kw": {
+        "label": "最大有功功率",
+        "column": "active_kw",
+        "aliases": [
+          "有功功率峰值",
+          "峰值功率",
+          "最高有功功率"
+        ],
+        "op": "max"
+      },
+      "voltage": {
+        "label": "平均电压",
+        "column": "volts",
+        "aliases": [
+          "电压均值"
+        ],
+        "op": "avg"
+      },
+      "low_voltage": {
+        "label": "最低电压",
+        "column": "volts",
+        "aliases": [
+          "最小电压"
+        ],
+        "op": "min"
+      },
+      "samples": {
+        "label": "采样分钟数",
+        "column": "sample_day",
+        "aliases": [
+          "采样点数",
+          "记录数",
+          "总分钟数"
+        ],
+        "op": "count"
+      },
+      "observed": {
+        "label": "有效分钟数",
+        "column": "volts",
+        "aliases": [
+          "有效采样数",
+          "有效记录数"
+        ],
+        "op": "count"
+      },
+      "available_pct": {
+        "label": "数据完整率",
+        "column": "present",
+        "aliases": [
+          "有效率",
+          "采集完整率",
+          "有效采样率"
+        ],
+        "op": "percent",
+        "denominator": "slots"
+      }
+    },
+    "unavailable": {
+      "cost": {
+        "words": [
+          "电费",
+          "电价",
+          "费用",
+          "金额",
+          "成本",
+          "碳排放"
+        ],
+        "message": "缺少价格和排放系数，无法从读数计算该指标。"
+      },
+      "customer": {
+        "words": [
+          "用户数",
+          "用户编号",
+          "每户",
+          "小区",
+          "工厂",
+          "工位",
+          "地区",
+          "户均",
+          "城市"
+        ],
+        "message": "该表仅包含一个住宅的采集记录，没有用户或区域明细。"
+      },
+      "total": {
+        "words": [
+          "全屋用电量",
+          "总表电量",
+          "全屋电量"
+        ],
+        "message": "分表不覆盖全屋，当前未定义主表能耗折算。"
+      }
+    }
+  }
+}
